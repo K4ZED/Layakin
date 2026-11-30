@@ -167,10 +167,11 @@ export default function Landing() {
               <div className="harga-angka"><b>Rp49.000</b><span>per bulan</span></div>
               <ul>
                 <li><Centang />Laporan laba rugi dan arus kas otomatis</li>
-                <li><Centang />Skor kesiapan kredit</li>
+                <li><Centang />Skor kesiapan kredit dan rekomendasi lembaga</li>
                 <li><Centang />Berkas siap kredit</li>
               </ul>
-              <a className="tombol tombol-biru penuh" href="#/app">Mulai sekarang</a>
+              <p className="coba-catatan">Coba gratis 14 hari: 1 berkas, data 3 bulan terakhir, berkas bertanda DRAF.</p>
+              <a className="tombol tombol-biru penuh" href="#/app">Coba gratis</a>
             </div>
             <div className="harga-kartu gelap">
               <div><h3>Mitra</h3><p className="redup">Untuk BPR dan koperasi</p></div>

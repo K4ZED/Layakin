@@ -13,31 +13,31 @@ export function hitungSkor(lap) {
 
   const komponen = [
     {
-      nama: 'Panjang riwayat', maks: 20,
+      key: 'riwayat', nama: 'Panjang riwayat', maks: 20,
       nilai: 20 * batas(n / 6),
       catatan: `${n} bulan data. Nilai penuh mulai 6 bulan.`,
       saran: 'Unggah riwayat minimal 6 bulan terakhir.',
     },
     {
-      nama: 'Kestabilan pendapatan', maks: 25,
+      key: 'stabil', nama: 'Kestabilan pendapatan', maks: 25,
       nilai: n >= 2 ? 25 * (1 - batas(cv / 0.6)) : 10,
       catatan: n >= 2 ? `Naik turun pendapatan antarbulan sekitar ${Math.round(cv * 100)}%.` : 'Perlu minimal 2 bulan data untuk dinilai penuh.',
       saran: 'Pendapatan bulanan masih naik turun cukup jauh. Jaga penjualan tetap rutin.',
     },
     {
-      nama: 'Margin laba', maks: 25,
+      key: 'margin', nama: 'Margin laba', maks: 25,
       nilai: 25 * batas(lap.margin / 0.3),
       catatan: `Margin laba ${Math.round(lap.margin * 100)}%. Nilai penuh mulai 30%.`,
       saran: 'Beban usaha masih besar dibanding pendapatan. Cek pos beban terbesar.',
     },
     {
-      nama: 'Keaktifan transaksi', maks: 15,
+      key: 'aktif', nama: 'Keaktifan transaksi', maks: 15,
       nilai: 15 * batas(rasioAktif / 0.7),
       catatan: `Ada pemasukan di ${lap.hariAktif} dari ${lap.rentangHari} hari.`,
       saran: 'Arahkan lebih banyak pembayaran lewat QRIS atau rekening usaha supaya tercatat.',
     },
     {
-      nama: 'Arus kas positif', maks: 15,
+      key: 'kas', nama: 'Arus kas positif', maks: 15,
       nilai: 15 * (n ? bulanPositif / n : 0),
       catatan: `${bulanPositif} dari ${n} bulan kas masuk lebih besar dari kas keluar.`,
       saran: 'Ada bulan dengan kas keluar lebih besar dari kas masuk. Pisahkan uang usaha dan pribadi.',

@@ -52,3 +52,16 @@ assert.equal(d.t.find((x) => x.arah === 'keluar').nominal, 1500000)
 
 assert.throws(() => bacaCsv('a,b\n1,2\n'))
 console.log('semua tes lolos')
+
+// 5. penilaian per lembaga dan pengurutan
+const { nilaiLembaga, URUTAN } = await import('../src/lib/lembaga.js')
+const daftarA = nilaiLembaga(a.skor, a.lap, null)
+assert.equal(daftarA.length, 5)
+assert.ok(daftarA.every((l) => l.skorL >= 0 && l.skorL <= 100))
+assert.equal(daftarA.find((l) => l.id === 'swasta').syarat[0].status, 'tidak')
+const daftarMacet = nilaiLembaga(a.skor, a.lap, 5)
+assert.ok(daftarMacet.every((l) => l.status === 'Belum cocok'))
+const urut = [...nilaiLembaga(a.skor, a.lap, 1)].sort(URUTAN.bunga.fn)
+assert.equal(urut[0].id, 'bumn-kur')
+console.log(nilaiLembaga(a.skor, a.lap, 1).map((l) => `${l.nama} ${l.skorL} ${l.status}`).join(' | '))
+console.log('tes lembaga lolos')

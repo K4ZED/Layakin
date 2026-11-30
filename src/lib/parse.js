@@ -98,6 +98,12 @@ export function bacaCsv(teks) {
   if (iHeader < 0) {
     throw new Error('Kolom tidak dikenali. File perlu punya kolom tanggal dan kolom nominal (atau debit dan kredit).')
   }
+  const info = {}
+  for (let i = 0; i < iHeader; i++) {
+    const teksBaris = baris[i].map((x) => String(x ?? '').trim()).filter(Boolean).join(' ')
+    const m = teksBaris.match(/^(nama|atas nama|nama nasabah|account name|name)\s*[:,]?\s*:?\s*(.+)$/i)
+    if (m && !info.pemilik) info.pemilik = m[2].replace(/^[:\s]+/, '').trim()
+  }
   const peta = petakan(baris[iHeader])
   if (peta.tanggal == null) throw new Error('Kolom tanggal tidak ditemukan.')
   if (peta.nominal == null && peta.debit == null && peta.kredit == null) {
@@ -129,9 +135,12 @@ export function bacaCsv(teks) {
       }
     }
     if (!nominal || !arah) { dilewati++; continue }
-    transaksi.push({ id: transaksi.length, tanggal, keterangan, nominal, arah })
+    const saldo = peta.saldo != null ? bacaAngka(r[peta.saldo]) : null
+    transaksi.push({ id: transaksi.length, tanggal, keterangan, nominal, arah, saldo })
   }
   if (!transaksi.length) throw new Error('Tidak ada baris transaksi yang bisa dibaca dari file ini.')
   transaksi.sort((a, b) => a.tanggal - b.tanggal)
-  return { transaksi, dilewati }
+  const pertama = transaksi.find((t) => t.saldo != null)
+  if (pertama) info.saldoAwal = pertama.saldo - (pertama.arah === 'masuk' ? pertama.nominal : -pertama.nominal)
+  return { transaksi, dilewati, info }
 }

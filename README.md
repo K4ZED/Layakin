@@ -28,6 +28,7 @@ Perintah lain:
 - `src/lib/kategori.js` menebak kategori transaksi dari keterangan
 - `src/lib/laporan.js` menyusun laba rugi dan arus kas
 - `src/lib/skor.js` menghitung skor kesiapan kredit
+- `src/lib/lembaga.js` profil penilaian tiap lembaga, syarat, dan pengurutan rekomendasi
 - `src/styles.css` semua gaya
 
 ## Catatan penting
@@ -36,5 +37,16 @@ Perintah lain:
 - Baru mendukung CSV. PDF dan Excel belum.
 - Skor kesiapan kredit adalah aturan sederhana buatan tim (lihat `src/lib/skor.js`), bukan skor kredit resmi bank, OJK, atau SLIK.
 - `public/contoh-mutasi.csv` adalah data rekaan untuk demo.
+- Profil lembaga (bobot, plafon, bunga) di `src/lib/lembaga.js` adalah contoh, bukan syarat resmi.
+- SLIK OJK tidak dicek langsung. Pengguna meminta iDeb sendiri di idebku.ojk.go.id, mengunggahnya, lalu memilih status pembayaran sesuai isi iDeb.
+- Tombol Coba gratis / Pro di aplikasi adalah simulasi paket. Mode coba: 1 berkas, 3 bulan terakhir, berkas bertanda DRAF.
 - Angka di kartu hero landing page hanya ilustrasi.
 - Email mitra di `Landing.jsx` masih `EMAIL_TIM`, ganti dengan email tim.
+
+## Berkas untuk bank
+
+Tab "Berkas untuk bank" menyusun 8 halaman A4 yang siap diunduh sebagai PDF (tombol "Unduh berkas PDF", lalu "Simpan sebagai PDF"):
+sampul, profil usaha dan ringkasan 5C, laba rugi, posisi keuangan, arus kas, kemampuan bayar dan riwayat kredit, catatan atas laporan keuangan, serta daftar dokumen dan pernyataan.
+Format laporan keuangan mengacu SAK EMKM. Data aset, utang, profil, dan rencana pinjaman diisi di bagian "Data pelengkap berkas".
+Perhitungannya ada di `src/lib/berkas.js`, tampilannya di `src/components/Berkas.jsx` dan `Grafik.jsx`.
+Data contoh (dibuat dengan `node scripts/buat-contoh.mjs`) berisi mutasi rekaan warung makan selama 6 bulan.

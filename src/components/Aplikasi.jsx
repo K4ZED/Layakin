@@ -3,18 +3,38 @@ import Logo from './Logo.jsx'
 import Hasil from './Hasil.jsx'
 import { bacaCsv } from '../lib/parse.js'
 import { tebakKategori } from '../lib/kategori.js'
+import { kunciBulan } from '../lib/format.js'
+
+const simpan = (k, v) => { try { localStorage.setItem(k, v) } catch {} }
+const ambil = (k, d) => { try { return localStorage.getItem(k) ?? d } catch { return d } }
+
+// Mode coba: hanya 3 bulan terakhir yang dihitung
+function potongTigaBulan(transaksi) {
+  const bulan = [...new Set(transaksi.map((t) => kunciBulan(t.tanggal)))].sort().slice(-3)
+  return transaksi.filter((t) => bulan.includes(kunciBulan(t.tanggal)))
+}
 
 export default function Aplikasi() {
-  const [data, setData] = useState(null)
+  const [mentah, setMentah] = useState(null)
   const [galat, setGalat] = useState('')
   const [sibuk, setSibuk] = useState(false)
   const [seret, setSeret] = useState(false)
+  const [paket, setPaket] = useState(ambil('layakin-paket', 'coba'))
+  const [jumlahBerkas, setJumlahBerkas] = useState(Number(ambil('layakin-berkas', '0')))
   const input = useRef(null)
+
+  const coba = paket === 'coba'
+  const kuotaHabis = coba && jumlahBerkas >= 1
+
+  const gantiPaket = (p) => { setPaket(p); simpan('layakin-paket', p) }
 
   const olah = (teks, nama) => {
     try {
-      const { transaksi, dilewati } = bacaCsv(teks)
-      setData({ nama, dilewati, transaksi: transaksi.map((t) => ({ ...t, kategori: tebakKategori(t) })) })
+      const { transaksi, dilewati, info } = bacaCsv(teks)
+      setMentah({ nama, dilewati, info, transaksi: transaksi.map((t) => ({ ...t, kategori: tebakKategori(t) })) })
+      const n = jumlahBerkas + 1
+      setJumlahBerkas(n)
+      simpan('layakin-berkas', String(n))
       setGalat('')
       window.scrollTo(0, 0)
     } catch (e) {
@@ -24,6 +44,7 @@ export default function Aplikasi() {
 
   const bacaFile = async (file) => {
     if (!file) return
+    if (kuotaHabis) return setGalat('Masa coba hanya untuk 1 berkas. Pindah ke Pro untuk membuat berkas lain.')
     if (!/\.(csv|txt)$/i.test(file.name)) {
       setGalat('Untuk saat ini hanya file CSV yang didukung. Unduh mutasi dari internet banking dalam format CSV, atau simpan Excel sebagai CSV.')
       return
@@ -34,6 +55,7 @@ export default function Aplikasi() {
   }
 
   const pakaiContoh = async () => {
+    if (kuotaHabis) return setGalat('Masa coba hanya untuk 1 berkas. Pindah ke Pro untuk membuat berkas lain.')
     setSibuk(true)
     try {
       const r = await fetch('./contoh-mutasi.csv')
@@ -44,23 +66,44 @@ export default function Aplikasi() {
     setSibuk(false)
   }
 
+  const data = mentah && (coba ? { ...mentah, transaksi: potongTigaBulan(mentah.transaksi) } : mentah)
+  const setData = (d) => {
+    if (d === null) return setMentah(null)
+    // perubahan kategori dari halaman hasil diteruskan ke data mentah
+    const map = new Map(d.transaksi.map((t) => [t.id, t.kategori]))
+    setMentah({ ...mentah, transaksi: mentah.transaksi.map((t) => (map.has(t.id) ? { ...t, kategori: map.get(t.id) } : t)) })
+  }
+
   return (
     <div className="app">
       <header className="app-nav tanpa-cetak">
         <div className="wadah nav">
           <Logo href="#top" />
           <nav aria-label="Navigasi aplikasi">
+            <div className="paket" role="group" aria-label="Simulasi paket">
+              <button className={coba ? 'aktif' : ''} onClick={() => gantiPaket('coba')}>Coba gratis</button>
+              <button className={!coba ? 'aktif' : ''} onClick={() => gantiPaket('pro')}>Pro</button>
+            </div>
             <a href="#top">Kembali ke beranda</a>
           </nav>
         </div>
       </header>
 
+      {coba && (
+        <div className="pita-coba tanpa-cetak">
+          <div className="wadah">
+            <b>Masa coba gratis 14 hari.</b> Batasannya: 1 berkas, hanya 3 bulan terakhir yang dihitung, dan berkas bertanda DRAF sehingga belum bisa dibawa ke bank.
+            {kuotaHabis && ' Kuota berkas sudah terpakai.'}
+          </div>
+        </div>
+      )}
+
       {data ? (
-        <Hasil data={data} setData={setData} />
+        <Hasil data={data} setData={setData} coba={coba} kuotaHabis={kuotaHabis} kePro={() => gantiPaket('pro')} />
       ) : (
         <main className="wadah unggah">
           <h1>Unggah riwayat QRIS atau mutasi rekening</h1>
-          <p className="sub">Layakin membaca transaksinya, lalu menyusun laporan laba rugi, arus kas, dan skor kesiapan kredit.</p>
+          <p className="sub">Layakin membaca transaksinya, lalu menyusun laporan laba rugi, arus kas, skor kesiapan kredit, dan rekomendasi lembaga yang cocok.</p>
 
           <div
             className={'zona' + (seret ? ' zona-aktif' : '')}
@@ -75,10 +118,11 @@ export default function Aplikasi() {
             <p className="redup">atau</p>
             <input ref={input} id="file" type="file" accept=".csv,.txt,text/csv" hidden onChange={(e) => { bacaFile(e.target.files[0]); e.target.value = '' }} />
             <div className="baris-tombol tengah">
-              <button className="tombol tombol-biru" onClick={() => input.current.click()} disabled={sibuk}>Pilih file</button>
-              <button className="tombol tombol-garis" onClick={pakaiContoh} disabled={sibuk}>Coba dengan data contoh</button>
+              <button className="tombol tombol-biru" onClick={() => input.current.click()} disabled={sibuk || kuotaHabis}>Pilih file</button>
+              <button className="tombol tombol-garis" onClick={pakaiContoh} disabled={sibuk || kuotaHabis}>Coba dengan data contoh</button>
             </div>
             {sibuk && <p className="redup">Membaca file...</p>}
+            {kuotaHabis && <button className="tombol tombol-oranye" onClick={() => gantiPaket('pro')}>Pindah ke Pro</button>}
           </div>
 
           {galat && <p className="galat" role="alert">{galat}</p>}

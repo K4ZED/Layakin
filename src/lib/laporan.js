@@ -9,6 +9,7 @@ export function susunLaporan(transaksi) {
   const hariAktif = new Set()
   let kasMasuk = 0
   let kasKeluar = 0
+  const arus = { opMasuk: 0, opKeluar: 0, investasi: 0, danaMasuk: 0, prive: 0, angsuran: 0 }
 
   for (const t of transaksi) {
     const k = kunciBulan(t.tanggal)
@@ -18,6 +19,8 @@ export function susunLaporan(transaksi) {
     if (t.arah === 'masuk') {
       kasMasuk += t.nominal
       b.kasMasuk += t.nominal
+      if (usaha) arus.opMasuk += t.nominal
+      else arus.danaMasuk += t.nominal
       if (usaha) {
         pendapatan[t.kategori] = (pendapatan[t.kategori] || 0) + t.nominal
         b.pendapatan += t.nominal
@@ -26,6 +29,10 @@ export function susunLaporan(transaksi) {
     } else {
       kasKeluar += t.nominal
       b.kasKeluar += t.nominal
+      if (usaha) arus.opKeluar += t.nominal
+      else if (t.kategori === 'Pembelian peralatan') arus.investasi += t.nominal
+      else if (t.kategori === 'Angsuran pinjaman') arus.angsuran += t.nominal
+      else arus.prive += t.nominal
       if (usaha) {
         beban[t.kategori] = (beban[t.kategori] || 0) + t.nominal
         b.beban += t.nominal
@@ -51,7 +58,7 @@ export function susunLaporan(transaksi) {
     pendapatan, beban, bulan, totalPendapatan, totalBeban,
     laba: totalPendapatan - totalBeban,
     margin: totalPendapatan > 0 ? (totalPendapatan - totalBeban) / totalPendapatan : 0,
-    kasMasuk, kasKeluar, kasBersih: kasMasuk - kasKeluar,
+    arus, kasMasuk, kasKeluar, kasBersih: kasMasuk - kasKeluar,
     awal, akhir, rentangHari, hariAktif: hariAktif.size, jumlah: transaksi.length,
   }
 }
