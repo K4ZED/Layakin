@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Meter from './Meter.jsx'
 import Berkas from './Berkas.jsx'
 import { PROFIL_CONTOH, PROFIL_KOSONG, DOKUMEN, BIDANG_USAHA, WAJIB_BIDANG, LABEL_ASET, sesuaikanBidang, labaRugi, posisiKeuangan, limaC } from '../lib/berkas.js'
@@ -24,6 +24,43 @@ function GrafikBulan({ bulan }) {
           <span>{labelBulan(b.bulan)}</span>
         </div>
       ))}
+    </div>
+  )
+}
+
+// Menyesuaikan pratinjau A4 (210mm) dengan lebar layar. Tidak dipakai saat cetak.
+function PratinjauBerkas({ children }) {
+  const luar = useRef(null)
+  const isi = useRef(null)
+  const [ukuran, setUkuran] = useState({ skala: 1, geser: 0, tinggi: null })
+
+  useEffect(() => {
+    const el = luar.current
+    const konten = isi.current
+    if (!el || !konten) return
+    const ukur = () => {
+      const lebar = el.clientWidth
+      const asli = konten.scrollWidth || 1
+      const skala = Math.min(1, lebar / asli)
+      setUkuran({
+        skala,
+        geser: Math.max(0, (lebar - asli * skala) / 2),
+        tinggi: konten.scrollHeight * skala,
+      })
+    }
+    ukur()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(ukur)
+    ro.observe(el)
+    ro.observe(konten)
+    return () => ro.disconnect()
+  }, [])
+
+  return (
+    <div className="pratinjau-skala" ref={luar} style={ukuran.tinggi ? { height: ukuran.tinggi } : undefined}>
+      <div className="pratinjau-isi" ref={isi} style={{ transform: `translateX(${ukuran.geser}px) scale(${ukuran.skala})` }}>
+        {children}
+      </div>
     </div>
   )
 }
@@ -55,7 +92,10 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
   const [dokumen, setDokumen] = useState(contoh ? { ktp: true, kk: true, izin: true, npwp: true, foto: true } : {})
   const [halaman, setHalaman] = useState(0)
   const lap = useMemo(() => susunLaporan(data.transaksi), [data.transaksi])
-  const skor = useMemo(() => hitungSkor(lap), [lap])
+  const transaksiPenuh = data.transaksiPenuh || data.transaksi
+  const lapPenuh = useMemo(() => susunLaporan(transaksiPenuh), [transaksiPenuh])
+  const skor = useMemo(() => hitungSkor(lap, { coba }), [lap, coba])
+  const skorPenuh = useMemo(() => hitungSkor(lapPenuh), [lapPenuh])
   const [ideb, setIdeb] = useState(null)
   const [kol, setKol] = useState('')
   const [urutan, setUrutan] = useState('cocok')
@@ -99,6 +139,8 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
   const jumlahHalaman = Math.ceil(data.transaksi.length / PER_HALAMAN)
   const tampil = data.transaksi.slice(halaman * PER_HALAMAN, (halaman + 1) * PER_HALAMAN)
   const kelasStatus = skor.total >= 75 ? 'siap' : skor.total >= 50 ? 'hampir' : 'belum'
+  const kelasTampil = coba && kelasStatus === 'siap' ? 'hampir' : kelasStatus
+  const labelStatus = coba ? 'Skor sementara' : skor.status
 
   return (
     <main className="wadah hasil">
@@ -126,7 +168,9 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
       <div className={'pratinjau' + (tab === 'berkas' ? ' tampil' : '')}>
         {tab === 'berkas' && kurang.length > 0 && <p className="galat tanpa-cetak" role="alert">Data wajib belum lengkap: {kurang.join(', ')}. Lengkapi dulu di tab "Analisis dan data" supaya berkas siap dibawa ke bank.</p>}
         {tab === 'berkas' && <p className="pratinjau-info tanpa-cetak">Ini tampilan berkas yang akan diunduh. Ukuran A4, 8 halaman. Klik "Unduh berkas PDF" lalu pilih "Simpan sebagai PDF". Kalau warnanya hilang, centang "Grafik latar belakang" di pengaturan cetak.</p>}
-        <Berkas p={p} lap={lap} lr={lr} pk={pk} c5={c5} skor={skor} slik={slikInfo} dokumen={dokumen} sumber={data.nama} coba={coba} />
+        <PratinjauBerkas>
+          <Berkas p={p} lap={lap} lr={lr} pk={pk} c5={c5} skor={skor} slik={slikInfo} dokumen={dokumen} sumber={data.nama} coba={coba} />
+        </PratinjauBerkas>
       </div>
 
       <div className={'analisis tanpa-cetak' + (tab === 'analisis' ? '' : ' sembunyi')}>
@@ -140,7 +184,13 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
       <section className="panel skor-panel">
         <div className="skor-kiri">
           <Meter nilai={skor.total} />
-          <span className={'lencana lencana-' + kelasStatus}>{skor.status}</span>
+          <span className={'lencana lencana-' + kelasTampil}>{labelStatus}</span>
+          {coba && (
+            <p className="catatan catatan-trial">
+              Mode coba: skor dihitung dari {lap.bulan.length} bulan terakhir.
+              {skorPenuh.total !== skor.total && ` Dengan seluruh ${lapPenuh.bulan.length} bulan data, skor kamu ${skorPenuh.total}.`}
+            </p>
+          )}
           <p className="catatan">Skor ini perkiraan dari aturan sederhana versi prototype. Bukan skor kredit resmi bank, OJK, atau SLIK.</p>
         </div>
         <div className="skor-kanan">

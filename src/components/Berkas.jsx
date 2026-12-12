@@ -214,10 +214,11 @@ export default function Berkas({ p, lap, lr, pk, c5, skor, slik, dokumen, sumber
           </div>
           <div className="kotak-b">
             <p className="kecil-label">Skor kesiapan kredit Layakin</p>
-            <b className="angka-sedang">{skor.total} / 100 · {skor.status}</b>
+            <b className="angka-sedang">{skor.total} / 100 · {coba ? 'Skor sementara' : skor.status}</b>
             <p>Dari panjang riwayat, kestabilan pendapatan, margin, keaktifan transaksi, dan arus kas.</p>
           </div>
         </div>
+        {coba && <p className="catatan-b">Mode coba: skor dihitung dari 3 bulan terakhir, bukan seluruh riwayat yang diunggah.</p>}
         <p className="catatan-b">Hasil cek SLIK langsung masih simulasi. Angsuran dihitung dengan bunga dan tenor yang diisi pemohon.</p>
       </Lembar>
 

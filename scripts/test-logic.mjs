@@ -65,3 +65,9 @@ const urut = [...nilaiLembaga(a.skor, a.lap, 1)].sort(URUTAN.bunga.fn)
 assert.equal(urut[0].id, 'bumn-kur')
 console.log(nilaiLembaga(a.skor, a.lap, 1).map((l) => `${l.nama} ${l.skorL} ${l.status}`).join(' | '))
 console.log('tes lembaga lolos')
+
+// 6. skor mode coba menjelaskan pemotongan riwayat
+const skorCoba = hitungSkor(a.lap, { coba: true })
+assert.match(skorCoba.komponen[0].catatan, /mode coba/i)
+assert.match(hitungSkor(a.lap).komponen[0].catatan, /nilai penuh mulai 6 bulan/i)
+console.log('tes mode coba lolos')

@@ -8,10 +8,17 @@ import { kunciBulan } from '../lib/format.js'
 const simpan = (k, v) => { try { localStorage.setItem(k, v) } catch {} }
 const ambil = (k, d) => { try { return localStorage.getItem(k) ?? d } catch { return d } }
 
-// Mode coba: hanya 3 bulan terakhir yang dihitung
-function potongTigaBulan(transaksi) {
+// Mode coba: hanya 3 bulan terakhir yang dihitung.
+// Saldo awal ikut digeser ke awal periode yang dipotong supaya laporan tetap nyambung.
+function potongTigaBulan(transaksi, info = {}) {
   const bulan = [...new Set(transaksi.map((t) => kunciBulan(t.tanggal)))].sort().slice(-3)
-  return transaksi.filter((t) => bulan.includes(kunciBulan(t.tanggal)))
+  const dipotong = transaksi.filter((t) => bulan.includes(kunciBulan(t.tanggal)))
+  let saldoAwal = info.saldoAwal
+  if (saldoAwal != null) {
+    const sebelum = transaksi.filter((t) => !bulan.includes(kunciBulan(t.tanggal)))
+    saldoAwal += sebelum.reduce((s, t) => s + (t.arah === 'masuk' ? t.nominal : -t.nominal), 0)
+  }
+  return { transaksi: dipotong, info: { ...info, saldoAwal } }
 }
 
 export default function Aplikasi() {
@@ -28,13 +35,15 @@ export default function Aplikasi() {
 
   const gantiPaket = (p) => { setPaket(p); simpan('layakin-paket', p) }
 
-  const olah = (teks, nama) => {
+  const olah = (teks, nama, hitungKuota = true) => {
     try {
       const { transaksi, dilewati, info } = bacaCsv(teks)
       setMentah({ nama, dilewati, info, transaksi: transaksi.map((t) => ({ ...t, kategori: tebakKategori(t) })) })
-      const n = jumlahBerkas + 1
-      setJumlahBerkas(n)
-      simpan('layakin-berkas', String(n))
+      if (hitungKuota) {
+        const n = jumlahBerkas + 1
+        setJumlahBerkas(n)
+        simpan('layakin-berkas', String(n))
+      }
       setGalat('')
       window.scrollTo(0, 0)
     } catch (e) {
@@ -55,18 +64,25 @@ export default function Aplikasi() {
   }
 
   const pakaiContoh = async () => {
-    if (kuotaHabis) return setGalat('Masa coba hanya untuk 1 berkas. Pindah ke Pro untuk membuat berkas lain.')
     setSibuk(true)
     try {
       const r = await fetch('./contoh-mutasi.csv')
-      olah(await r.text(), 'contoh-mutasi.csv')
+      olah(await r.text(), 'contoh-mutasi.csv', false)
     } catch {
       setGalat('Data contoh gagal dimuat.')
     }
     setSibuk(false)
   }
 
-  const data = mentah && (coba ? { ...mentah, transaksi: potongTigaBulan(mentah.transaksi) } : mentah)
+  const resetKuota = () => {
+    setJumlahBerkas(0)
+    simpan('layakin-berkas', '0')
+    setGalat('')
+  }
+
+  const data = mentah && (coba
+    ? { ...mentah, ...potongTigaBulan(mentah.transaksi, mentah.info), transaksiPenuh: mentah.transaksi }
+    : { ...mentah, transaksiPenuh: mentah.transaksi })
   const setData = (d) => {
     if (d === null) return setMentah(null)
     // perubahan kategori dari halaman hasil diteruskan ke data mentah
@@ -91,9 +107,12 @@ export default function Aplikasi() {
 
       {coba && (
         <div className="pita-coba tanpa-cetak">
-          <div className="wadah">
-            <b>Masa coba gratis 14 hari.</b> Batasannya: 1 berkas, hanya 3 bulan terakhir yang dihitung, dan berkas bertanda DRAF sehingga belum bisa dibawa ke bank.
-            {kuotaHabis && ' Kuota berkas sudah terpakai.'}
+          <div className="wadah pita-isi">
+            <span>
+              <b>Masa coba gratis 14 hari.</b> Batasannya: 1 berkas, hanya 3 bulan terakhir yang dihitung, dan berkas bertanda DRAF sehingga belum bisa dibawa ke bank.
+              {kuotaHabis && ' Kuota berkas sudah terpakai.'}
+            </span>
+            {jumlahBerkas > 0 && <button type="button" className="tautan-kuota" onClick={resetKuota}>Reset kuota coba</button>}
           </div>
         </div>
       )}
@@ -119,8 +138,9 @@ export default function Aplikasi() {
             <input ref={input} id="file" type="file" accept=".csv,.txt,text/csv" hidden onChange={(e) => { bacaFile(e.target.files[0]); e.target.value = '' }} />
             <div className="baris-tombol tengah">
               <button className="tombol tombol-biru" onClick={() => input.current.click()} disabled={sibuk || kuotaHabis}>Pilih file</button>
-              <button className="tombol tombol-garis" onClick={pakaiContoh} disabled={sibuk || kuotaHabis}>Coba dengan data contoh</button>
+              <button className="tombol tombol-garis" onClick={pakaiContoh} disabled={sibuk}>Coba dengan data contoh</button>
             </div>
+            {coba && <p className="redup catatan-kuota">Data contoh tidak memakai kuota coba.</p>}
             {sibuk && <p className="redup">Membaca file...</p>}
             {kuotaHabis && <button className="tombol tombol-oranye" onClick={() => gantiPaket('pro')}>Pindah ke Pro</button>}
           </div>
