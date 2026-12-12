@@ -41,7 +41,8 @@ Perintah lain:
 - SLIK OJK tidak dicek langsung. Pengguna meminta iDeb sendiri di idebku.ojk.go.id, mengunggahnya, lalu memilih status pembayaran sesuai isi iDeb.
 - Tombol Coba gratis / Pro di aplikasi adalah simulasi paket. Mode coba: 1 berkas, 3 bulan terakhir, berkas bertanda DRAF.
 - Angka di kartu hero landing page hanya ilustrasi.
-- Email mitra di `Landing.jsx` masih `EMAIL_TIM`, ganti dengan email tim.
+- Email kontak di landing diisi melalui variabel lingkungan `VITE_EMAIL_TIM` saat situs disiapkan.
+- Bagian Privasi menjelaskan penyimpanan draf lokal browser dan batas simulasi prototype.
 
 ## Berkas untuk bank
 

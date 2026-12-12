@@ -129,7 +129,8 @@ export function limaC({ p, lap, lr, pk, slik }) {
   const omzet = lap.bulan.map((b) => b.pendapatan)
   const tigaAkhir = omzet.slice(-3).reduce((a, b) => a + b, 0)
   const tigaAwal = omzet.slice(-6, -3).reduce((a, b) => a + b, 0)
-  const tren = tigaAwal > 0 ? (tigaAkhir - tigaAwal) / tigaAwal : 0
+  const cukupDataCondition = omzet.length >= 6 && tigaAwal > 0
+  const tren = cukupDataCondition ? (tigaAkhir - tigaAwal) / tigaAwal : null
   const pct = (x) => `${Math.round(x * 100)}%`
 
   const character = slik == null
@@ -167,9 +168,9 @@ export function limaC({ p, lap, lr, pk, slik }) {
       },
       {
         kode: 'Condition', judul: 'Kondisi usaha',
-        warna: tren >= 0 ? 'hijau' : tren >= -0.1 ? 'kuning' : 'merah',
-        nilai: `${tren >= 0 ? 'Naik' : 'Turun'} ${pct(Math.abs(tren))}`,
-        isi: `Omzet 3 bulan terakhir dibanding 3 bulan sebelumnya. Bidang usaha: ${p.jenis || 'belum diisi'}.`,
+        warna: !cukupDataCondition ? 'kuning' : tren >= 0 ? 'hijau' : tren >= -0.1 ? 'kuning' : 'merah',
+        nilai: !cukupDataCondition ? 'Data belum cukup' : `${tren >= 0 ? 'Naik' : 'Turun'} ${pct(Math.abs(tren))}`,
+        isi: `${cukupDataCondition ? 'Omzet 3 bulan terakhir dibanding 3 bulan sebelumnya.' : 'Perlu sedikitnya 6 bulan data dan omzet pada 3 bulan pembanding untuk melihat tren.'} Bidang usaha: ${p.jenis || 'belum diisi'}.`,
       },
     ],
   }

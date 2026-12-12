@@ -6,6 +6,7 @@ const diAplikasi = () => window.location.hash.startsWith('#/app')
 
 export default function App() {
   const [aplikasi, setAplikasi] = useState(diAplikasi())
+  const [tampilkanKeAtas, setTampilkanKeAtas] = useState(false)
 
   useEffect(() => {
     const ubah = () => {
@@ -16,5 +17,43 @@ export default function App() {
     return () => window.removeEventListener('hashchange', ubah)
   }, [])
 
-  return aplikasi ? <Aplikasi /> : <Landing />
+  useEffect(() => {
+    const periksaGulir = () => setTampilkanKeAtas(window.scrollY > 420)
+    periksaGulir()
+    window.addEventListener('scroll', periksaGulir, { passive: true })
+    return () => window.removeEventListener('scroll', periksaGulir)
+  }, [])
+
+  useEffect(() => {
+    let sembunyikan
+    const tampilkanScrollbar = () => {
+      document.documentElement.classList.add('sedang-gulir')
+      window.clearTimeout(sembunyikan)
+      sembunyikan = window.setTimeout(() => document.documentElement.classList.remove('sedang-gulir'), 700)
+    }
+    window.addEventListener('scroll', tampilkanScrollbar, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', tampilkanScrollbar)
+      window.clearTimeout(sembunyikan)
+      document.documentElement.classList.remove('sedang-gulir')
+    }
+  }, [])
+
+  return (
+    <>
+      {aplikasi ? <Aplikasi /> : <Landing />}
+      <button
+        type="button"
+        className={'ke-atas' + (tampilkanKeAtas ? ' tampil' : '')}
+        aria-label="Kembali ke atas"
+        title="Kembali ke atas"
+        tabIndex={tampilkanKeAtas ? 0 : -1}
+        onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m5 12 7-7 7 7M12 5v14" />
+        </svg>
+      </button>
+    </>
+  )
 }

@@ -14,6 +14,7 @@ const LABA = [
   ['Beban bahan', '6.150.000'],
   ['Beban sewa', '1.500.000'],
 ]
+const EMAIL_TIM = import.meta.env.VITE_EMAIL_TIM?.trim() || ''
 
 const Centang = () => (
   <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
@@ -45,11 +46,14 @@ export default function Landing() {
           <header className="nav">
             <Logo terang />
             <nav aria-label="Navigasi utama">
-              <a href="#cara-kerja">Cara kerja</a>
-              <a href="#fitur">Fitur</a>
-              <a href="#harga">Harga</a>
-              <a href="#mitra">Untuk mitra</a>
-              <a className="tombol tombol-putih" href="#/app">Mulai sekarang</a>
+              <div className="nav-links">
+                <a href="#cara-kerja">Cara kerja</a>
+                <a href="#fitur">Fitur</a>
+                <a href="#harga">Harga</a>
+                <a href="#mitra">Untuk mitra</a>
+                <a href="#privasi">Privasi</a>
+              </div>
+              <a className="tombol tombol-putih nav-cta" href="#/app">Mulai sekarang</a>
             </nav>
           </header>
 
@@ -130,7 +134,7 @@ export default function Landing() {
           <p className="sub">Tiga langkah, tanpa mencatat satu transaksi pun.</p>
           <div className="langkah-baris">
             <Langkah no="1" judul="Unggah riwayat" teks="Riwayat QRIS atau mutasi rekening, dari bank mana pun.">
-              <div className="chip-file"><i />riwayat-qris.csv</div>
+              <div className="chip-file"><i />mutasi-rekening.pdf</div>
               <div className="batang-penuh" />
               <b className="biru">Terunggah</b>
             </Langkah>
@@ -162,7 +166,8 @@ export default function Landing() {
         <div className="wadah">
           <h2>Harga</h2>
           <div className="harga-baris">
-            <div className="harga-kartu">
+            <div className="harga-kartu harga-utama">
+              <span className="harga-pilihan">Paket utama</span>
               <div><h3>Pro</h3><p className="redup">Untuk pemilik UMKM</p></div>
               <div className="harga-angka"><b>Rp49.000</b><span>per bulan</span></div>
               <ul>
@@ -173,7 +178,7 @@ export default function Landing() {
               <p className="coba-catatan">Coba gratis 14 hari: 1 berkas, data 3 bulan terakhir, berkas bertanda DRAF.</p>
               <a className="tombol tombol-biru penuh" href="#/app">Coba gratis</a>
             </div>
-            <div className="harga-kartu gelap">
+            <div className="harga-kartu harga-mitra">
               <div><h3>Mitra</h3><p className="redup">Untuk BPR dan koperasi</p></div>
               <div className="harga-angka"><b>Rp1,5 juta</b><span>per bulan</span></div>
               <p className="redup">Untuk lembaga yang ingin menerima berkas calon debitur UMKM yang sudah rapi dan siap dinilai.</p>
@@ -189,8 +194,17 @@ export default function Landing() {
             <h2>Bantu UMKM layak dan yakin.</h2>
             <p>BPR, koperasi, atau pengurus desa yang ingin mengadakan Klinik Siap Kredit bersama Layakin, hubungi kami.</p>
           </div>
-          {/* TODO: ganti dengan email tim */}
-          <a className="tombol tombol-oranye besar" href="mailto:EMAIL_TIM">Jadi mitra Layakin</a>
+          <a className="tombol tombol-oranye besar" href="#kontak">Jadi mitra Layakin</a>
+        </div>
+      </section>
+
+      <section className="bagian legal" id="privasi">
+        <div className="wadah">
+          <h2>Privasi dan Kontak</h2>
+          <div className="legal-baris">
+            <article id="kontak"><h3>Kontak Tim</h3>{EMAIL_TIM ? <p>Untuk kerja sama atau pertanyaan tentang Layakin, hubungi <a href={`mailto:${EMAIL_TIM}`}>{EMAIL_TIM}</a>.</p> : <p className="catatan">Alamat email tim belum tersedia. Atur variabel <code>VITE_EMAIL_TIM</code> saat menyiapkan situs.</p>}</article>
+            <article><h3>Privasi Data</h3><p>Prototype ini membaca PDF dan menyimpan draf di penyimpanan browser pada perangkat yang digunakan. Data tidak dikirim ke server aplikasi. Draf dapat dihapus dengan membersihkan data situs di browser.</p><p>Skor dan hasil cek SLIK langsung pada prototype adalah simulasi, bukan keputusan kredit atau pemeriksaan resmi.</p></article>
+          </div>
         </div>
       </section>
 
@@ -198,6 +212,7 @@ export default function Landing() {
         <div className="wadah kaki-isi">
           <Logo terang />
           <p>Proyek startup SaaS mahasiswa Sains Data, Universitas Sebelas Maret, 2026</p>
+          <nav className="tautan-legal" aria-label="Informasi"><a href="#privasi">Privasi</a><a href="#kontak">Kontak</a></nav>
         </div>
       </footer>
     </div>

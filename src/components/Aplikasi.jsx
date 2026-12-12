@@ -1,9 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Logo from './Logo.jsx'
 import Hasil from './Hasil.jsx'
 import { bacaCsv } from '../lib/parse.js'
-import { tebakKategori } from '../lib/kategori.js'
+import { bacaTeksPdf } from '../lib/pdf.js'
+import { tebakKategoriDetail } from '../lib/kategori.js'
 import { kunciBulan } from '../lib/format.js'
+import { ambilDraf, simpanDraf, hapusForm } from '../lib/simpan.js'
 
 const simpan = (k, v) => { try { localStorage.setItem(k, v) } catch {} }
 const ambil = (k, d) => { try { return localStorage.getItem(k) ?? d } catch { return d } }
@@ -22,7 +24,10 @@ function potongTigaBulan(transaksi, info = {}) {
 }
 
 export default function Aplikasi() {
-  const [mentah, setMentah] = useState(null)
+  const [drafAwal] = useState(ambilDraf)
+  const [mentah, setMentah] = useState(drafAwal)
+  const [pulih, setPulih] = useState(!!drafAwal)
+  const [gagalSimpan, setGagalSimpan] = useState(false)
   const [galat, setGalat] = useState('')
   const [sibuk, setSibuk] = useState(false)
   const [seret, setSeret] = useState(false)
@@ -33,17 +38,38 @@ export default function Aplikasi() {
   const coba = paket === 'coba'
   const kuotaHabis = coba && jumlahBerkas >= 1
 
+  useEffect(() => {
+    const berhasil = simpanDraf(mentah)
+    setGagalSimpan(!!mentah && berhasil === false)
+  }, [mentah])
+
+  useEffect(() => {
+    // Tanpa draf, data pelengkap lama tidak ada pasangannya. Buang supaya tidak
+    // menempel ke berkas baru yang diunggah nanti.
+    if (!drafAwal) hapusForm()
+  }, [drafAwal])
+
   const gantiPaket = (p) => { setPaket(p); simpan('layakin-paket', p) }
 
   const olah = (teks, nama, hitungKuota = true) => {
     try {
       const { transaksi, dilewati, info } = bacaCsv(teks)
-      setMentah({ nama, dilewati, info, transaksi: transaksi.map((t) => ({ ...t, kategori: tebakKategori(t) })) })
+      hapusForm()
+      setMentah({
+        nama,
+        dilewati,
+        info,
+        transaksi: transaksi.map((t) => {
+          const tebakan = tebakKategoriDetail(t)
+          return { ...t, kategori: tebakan.nama, yakin: tebakan.yakin }
+        }),
+      })
       if (hitungKuota) {
         const n = jumlahBerkas + 1
         setJumlahBerkas(n)
         simpan('layakin-berkas', String(n))
       }
+      setPulih(false)
       setGalat('')
       window.scrollTo(0, 0)
     } catch (e) {
@@ -54,20 +80,27 @@ export default function Aplikasi() {
   const bacaFile = async (file) => {
     if (!file) return
     if (kuotaHabis) return setGalat('Masa coba hanya untuk 1 berkas. Pindah ke Pro untuk membuat berkas lain.')
-    if (!/\.(csv|txt)$/i.test(file.name)) {
-      setGalat('Untuk saat ini hanya file CSV yang didukung. Unduh mutasi dari internet banking dalam format CSV, atau simpan Excel sebagai CSV.')
+    if (!/\.pdf$/i.test(file.name)) {
+      setGalat('Pilih laporan mutasi dalam format PDF.')
       return
     }
     setSibuk(true)
-    olah(await file.text(), file.name)
-    setSibuk(false)
+    setGalat('')
+    try {
+      const teks = await bacaTeksPdf(file)
+      olah(teks, file.name)
+    } catch (e) {
+      setGalat(e.message || 'File PDF tidak bisa dibaca.')
+    } finally {
+      setSibuk(false)
+    }
   }
 
   const pakaiContoh = async () => {
     setSibuk(true)
     try {
       const r = await fetch('./contoh-mutasi.csv')
-      olah(await r.text(), 'contoh-mutasi.csv', false)
+      olah(await r.text(), 'Data contoh', false)
     } catch {
       setGalat('Data contoh gagal dimuat.')
     }
@@ -84,10 +117,21 @@ export default function Aplikasi() {
     ? { ...mentah, ...potongTigaBulan(mentah.transaksi, mentah.info), transaksiPenuh: mentah.transaksi }
     : { ...mentah, transaksiPenuh: mentah.transaksi })
   const setData = (d) => {
-    if (d === null) return setMentah(null)
+    if (d === null) {
+      hapusForm()
+      return setMentah(null)
+    }
     // perubahan kategori dari halaman hasil diteruskan ke data mentah
-    const map = new Map(d.transaksi.map((t) => [t.id, t.kategori]))
-    setMentah({ ...mentah, transaksi: mentah.transaksi.map((t) => (map.has(t.id) ? { ...t, kategori: map.get(t.id) } : t)) })
+    const map = new Map(d.transaksi.map((t) => [t.id, t]))
+    setMentah({
+      ...mentah,
+      transaksi: mentah.transaksi.map((t) => {
+        const baru = map.get(t.id)
+        return baru
+          ? { ...t, kategori: baru.kategori, yakin: baru.yakin ?? t.yakin, diubah: baru.diubah ?? t.diubah }
+          : t
+      }),
+    })
   }
 
   return (
@@ -117,6 +161,23 @@ export default function Aplikasi() {
         </div>
       )}
 
+      {gagalSimpan && (
+        <div className="pita-coba tanpa-cetak">
+          <div className="wadah">
+            Draf terlalu besar untuk disimpan di browser ini. Data tetap bisa diproses, tetapi akan hilang jika halaman dimuat ulang.
+          </div>
+        </div>
+      )}
+
+      {pulih && (
+        <div className="pita-pulih tanpa-cetak">
+          <div className="wadah pita-isi">
+            <span>Draf terakhir dipulihkan otomatis, termasuk data pelengkap dan kategori yang sudah diubah.</span>
+            <button type="button" className="tautan-kuota" onClick={() => setPulih(false)}>Oke</button>
+          </div>
+        </div>
+      )}
+
       {data ? (
         <Hasil data={data} setData={setData} coba={coba} kuotaHabis={kuotaHabis} kePro={() => gantiPaket('pro')} />
       ) : (
@@ -133,15 +194,15 @@ export default function Aplikasi() {
             <svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#1a56db" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 16V4" /><path d="M7 9l5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
             </svg>
-            <p className="zona-judul">Seret file CSV ke sini</p>
+            <p className="zona-judul">Seret laporan mutasi PDF ke sini</p>
             <p className="redup">atau</p>
-            <input ref={input} id="file" type="file" accept=".csv,.txt,text/csv" hidden onChange={(e) => { bacaFile(e.target.files[0]); e.target.value = '' }} />
+            <input ref={input} id="file" type="file" accept=".pdf,application/pdf" hidden onChange={(e) => { bacaFile(e.target.files[0]); e.target.value = '' }} />
             <div className="baris-tombol tengah">
               <button className="tombol tombol-biru" onClick={() => input.current.click()} disabled={sibuk || kuotaHabis}>Pilih file</button>
               <button className="tombol tombol-garis" onClick={pakaiContoh} disabled={sibuk}>Coba dengan data contoh</button>
             </div>
             {coba && <p className="redup catatan-kuota">Data contoh tidak memakai kuota coba.</p>}
-            {sibuk && <p className="redup">Membaca file...</p>}
+            {sibuk && <p className="redup">Membaca teks dan transaksi di PDF...</p>}
             {kuotaHabis && <button className="tombol tombol-oranye" onClick={() => gantiPaket('pro')}>Pindah ke Pro</button>}
           </div>
 
@@ -150,8 +211,8 @@ export default function Aplikasi() {
           <div className="info-baris">
             <div>
               <h3>Format yang didukung</h3>
-              <p>File CSV dengan kolom tanggal, keterangan, dan nominal. Bisa satu kolom nominal, atau kolom debit dan kredit terpisah.</p>
-              <a href="./contoh-mutasi.csv" download>Unduh contoh file CSV</a>
+              <p>PDF laporan mutasi yang teksnya bisa diseleksi. Layakin mengenali tanggal, keterangan, nominal, debit, dan kredit secara lokal. Periksa transaksinya setelah impor; PDF hasil pindai belum didukung.</p>
+              <a href="./contoh-mutasi.pdf" download>Unduh PDF contoh (data ilustrasi)</a>
             </div>
             <div>
               <h3>Datamu tetap di perangkatmu</h3>
