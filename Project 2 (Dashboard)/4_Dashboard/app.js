@@ -547,23 +547,28 @@ function renderSummary(rows) {
   const r = 68;
   const cx = 98;
   const cy = 98;
-  const circ = 2 * Math.PI * r;
   let offset = 0;
 
   const circles = n
     ? segments.filter((s) => s.val > 0).map((s) => {
       const frac = s.val / n;
-      const len = frac * circ;
-      const dash = `${len} ${circ - len}`;
-      const rot = -90 + (offset / circ) * 360;
-      offset += len;
-      return `<circle class="donut-seg" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="26" stroke-dasharray="${dash}" transform="rotate(${rot} ${cx} ${cy})" tabindex="0" data-tip-title="${esc(s.label)}" data-tip-main="${fmtPct(frac)} · ${s.val} dari ${n} pelanggan" data-tip-sub="${esc(s.desc)}"></circle>`;
+      const start = -90 + (offset / n) * 360;
+      const end = start + frac * 360;
+      offset += s.val;
+      const point = (angle) => {
+        const rad = (angle * Math.PI) / 180;
+        return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+      };
+      const [x1, y1] = point(start);
+      const [x2, y2] = point(end);
+      const largeArc = frac > 0.5 ? 1 : 0;
+      return `<path class="donut-seg" d="M ${x1.toFixed(3)} ${y1.toFixed(3)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(3)} ${y2.toFixed(3)}" fill="none" stroke="${s.color}" stroke-width="26" stroke-linecap="butt" tabindex="0" data-tip-title="${esc(s.label)}" data-tip-main="${fmtPct(frac)} · ${s.val} dari ${n} pelanggan" data-tip-sub="${esc(s.desc)}"></path>`;
     }).join('')
     : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f4" stroke-width="26"></circle>`;
 
   const legendHtml = segments.map((s) => {
     const frac = n ? s.val / n : 0;
-    return `<div class="donut-row" tabindex="0" data-tip-title="${esc(s.label)}" data-tip-main="${fmtPct(frac)} · ${s.val} dari ${n} pelanggan" data-tip-sub="${esc(s.desc)}">
+    return `<div class="donut-row">
       <div class="donut-row-left"><i class="swatch" style="background:${s.color}"></i><span>${esc(s.label)}</span></div>
       <div class="donut-row-right">${s.val} <small>(${fmtPct(frac)})</small></div>
     </div>`;
