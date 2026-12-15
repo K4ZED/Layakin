@@ -677,7 +677,6 @@ function renderMonthlyTrends(rows) {
         <rect x="${padL + i * slot}" y="${padT}" width="${slot}" height="${ph}" fill="transparent"></rect>
         <rect x="${bx}" y="${by}" width="${barW}" height="${Math.max(bh, 2)}" rx="5" fill="${isPeakRev ? '#0b1f3f' : '#1a56db'}"></rect>
         <text x="${cx}" y="${H - 14}" text-anchor="middle" font-size="12" font-weight="500" fill="#4a5a70">${d.label}</text>
-        ${isPeakRev ? `<text x="${cx}" y="${Math.max(14, by - 6)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0b1f3f">Puncak Rp</text>` : ''}
         <circle cx="${cx}" cy="${cy}" r="${isPeakCh ? 6 : 4.5}" fill="#f97316" stroke="#ffffff" stroke-width="2"></circle>
         ${isPeakCh ? `<text x="${cx}" y="${Math.max(14, cy - 10)}" text-anchor="middle" font-size="11" font-weight="700" fill="#b84407">${d.churnCount} churn</text>` : ''}
       </g>
@@ -1352,14 +1351,31 @@ function bindEvents() {
     }
   });
 
-  // Section nav active state on click
-  document.querySelectorAll('.nav-pill').forEach((link) => {
-    link.addEventListener('click', () => {
-      document.querySelectorAll('.nav-pill').forEach((l) => l.classList.remove('active'));
-      link.classList.add('active');
+  // Halaman dashboard: tampilkan satu bagian pada satu waktu, hash tetap bisa dibagikan.
+  const navLinks = Array.from(document.querySelectorAll('.nav-pill'));
+  const sections = Array.from(document.querySelectorAll('.dash-section'));
+  const showSection = (id, updateHistory = false) => {
+    const targetId = sections.some((section) => section.id === id) ? id : 'ringkasan';
+    sections.forEach((section) => { section.hidden = section.id !== targetId; });
+    navLinks.forEach((link) => {
+      const selected = link.getAttribute('href') === `#${targetId}`;
+      link.classList.toggle('active', selected);
+      if (selected) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    if (updateHistory) history.pushState(null, '', `#${targetId}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  navLinks.forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      showSection(link.hash.slice(1), true);
     });
   });
+  window.addEventListener('popstate', () => showSection(location.hash.slice(1)));
+  showSection(location.hash.slice(1));
 }
 
 bindEvents();
 initData();
+
