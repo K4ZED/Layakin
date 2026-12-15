@@ -1,5 +1,6 @@
 // Pembeda cek pertama gratis dan Cek Layak. Dipakai di landing dan di halaman hasil.
 const GRATIS = [
+  [true, 'Sampai 12 file mutasi sekaligus, beda bank atau rekening'],
   [true, 'Skor kesiapan kredit, laba rugi, dan arus kas seluruh periode'],
   [true, 'Pratinjau berkas bank 2 dari 8 halaman, bertanda DRAF'],
   [false, 'Rekomendasi lembaga rinci: skor, plafon, bunga, syarat'],
@@ -33,7 +34,7 @@ export default function BedaPaket({ sembunyikanJudul = false }) {
         </section>
         <section className="beda-sisi beda-bayar" aria-label="Cek Layak">
           <p className="beda-nama">Cek Layak</p>
-          <p className="beda-harga"><b>Rp25.000</b><span>per cek, sekali pakai untuk satu mutasi</span></p>
+          <p className="beda-harga"><b>Rp25.000</b><span>per cek, boleh banyak file sekaligus</span></p>
           <ul>{BAYAR.map((t) => <li key={t}><Tanda ya />{t}</li>)}</ul>
         </section>
       </div>

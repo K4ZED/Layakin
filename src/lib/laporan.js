@@ -1,4 +1,4 @@
-import { NON_USAHA } from './kategori.js'
+import { NON_USAHA, TRANSFER } from './kategori.js'
 import { kunciBulan } from './format.js'
 
 // Menyusun laporan laba rugi dan arus kas dari transaksi yang sudah berkategori
@@ -20,7 +20,7 @@ export function susunLaporan(transaksi) {
       kasMasuk += t.nominal
       b.kasMasuk += t.nominal
       if (usaha) arus.opMasuk += t.nominal
-      else arus.danaMasuk += t.nominal
+      else if (t.kategori !== TRANSFER) arus.danaMasuk += t.nominal
       if (usaha) {
         pendapatan[t.kategori] = (pendapatan[t.kategori] || 0) + t.nominal
         b.pendapatan += t.nominal
@@ -32,7 +32,7 @@ export function susunLaporan(transaksi) {
       if (usaha) arus.opKeluar += t.nominal
       else if (t.kategori === 'Pembelian peralatan') arus.investasi += t.nominal
       else if (t.kategori === 'Angsuran pinjaman') arus.angsuran += t.nominal
-      else arus.prive += t.nominal
+      else if (t.kategori !== TRANSFER) arus.prive += t.nominal
       if (usaha) {
         beban[t.kategori] = (beban[t.kategori] || 0) + t.nominal
         b.beban += t.nominal

@@ -112,6 +112,8 @@ export function bacaCsv(teks) {
     tahun ??= +teksBaris.match(/period[e]?\b.*?\b(20\d\d)\b/i)?.[1] || null
     const m = teksBaris.match(/^(nama|atas nama|nama nasabah|account name|name)\s*[:,]?\s*:?\s*(.+)$/i)
     if (m && !info.pemilik) info.pemilik = m[2].replace(/^[:\s]+/, '').trim()
+    const rk = teksBaris.match(/^(?:no\.?\s*rek(?:ening)?|nomor rekening|account (?:no|number))\s*[:,]?\s*:?\s*(.+)$/i)
+    if (rk && !info.rekening) info.rekening = rk[1].replace(/^[:\s]+/, '').trim()
     const a = teksBaris.match(/^alamat\s*[:,]?\s*(.+)$/i)
     if (a && !info.alamat) info.alamat = a[1].trim()
   }

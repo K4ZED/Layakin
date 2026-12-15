@@ -1,10 +1,10 @@
 import { Batang, Garis, Donat } from './Grafik.jsx'
 import { rupiah, labelBulan, tanggalPendek } from '../lib/format.js'
-import { DOKUMEN } from '../lib/berkas.js'
+import { DOKUMEN, infoUmum } from '../lib/berkas.js'
 import { KOLEKTIBILITAS } from '../lib/lembaga.js'
 
 const JUMLAH = 8
-const isi = (v, cadangan = '-') => (v && String(v).trim()) || cadangan
+const isi = (v, cadangan = 'Belum diisi') => (v && String(v).trim()) || cadangan
 
 function Lembar({ no, warna, judul, sub, p, children }) {
   return (
@@ -65,7 +65,7 @@ export default function Berkas({ p, lap, lr, pk, c5, skor, slik, dokumen, sumber
           <div className="sa"><span>Omzet periode</span><b>{rupiah(lap.totalPendapatan)}</b></div>
           <div className="sa"><span>Laba bersih</span><b>{rupiah(lr.labaBersih)}</b></div>
           <div className="sa"><span>Skor kesiapan</span><b>{skor.total} / 100</b></div>
-          <div className="sa"><span>Pinjaman diajukan</span><b>{c5.plafon ? rupiah(c5.plafon) : '-'}</b></div>
+          <div className="sa"><span>Pinjaman diajukan</span><b>{c5.plafon ? rupiah(c5.plafon) : 'Belum diisi'}</b></div>
         </div>
         <div className="sampul-daftar">
           <p>Isi berkas</p>
@@ -87,7 +87,7 @@ export default function Berkas({ p, lap, lr, pk, c5, skor, slik, dokumen, sumber
               <Baris a="Bidang usaha" b={isi(p.jenis)} />
               <Baris a="Alamat" b={isi(p.alamat)} />
               <Baris a="Berdiri sejak" b={isi(p.sejak)} />
-              <Baris a="Jumlah karyawan" b={p.karyawan ? `${p.karyawan} orang` : '-'} />
+              <Baris a="Jumlah karyawan" b={p.karyawan ? `${p.karyawan} orang` : 'Belum diisi'} />
               <Baris a="Legalitas" b={isi(p.legalitas)} />
             </tbody>
           </table>
@@ -95,9 +95,9 @@ export default function Berkas({ p, lap, lr, pk, c5, skor, slik, dokumen, sumber
             <p className="kecil-label">Rencana pinjaman</p>
             <b className="angka-besar">{c5.plafon ? rupiah(c5.plafon) : 'Belum diisi'}</b>
             <dl>
-              <div><dt>Tenor</dt><dd>{isi(p.tenor)} bulan</dd></div>
-              <div><dt>Bunga perkiraan</dt><dd>{isi(p.bunga)}% per tahun</dd></div>
-              <div><dt>Angsuran perkiraan</dt><dd>{c5.cicil ? rupiah(c5.cicil) + '/bln' : '-'}</dd></div>
+              <div><dt>Tenor</dt><dd>{p.tenor ? `${p.tenor} bulan` : 'Belum diisi'}</dd></div>
+              <div><dt>Bunga perkiraan</dt><dd>{p.bunga ? `${p.bunga}% per tahun` : 'Belum diisi'}</dd></div>
+              <div><dt>Angsuran perkiraan</dt><dd>{c5.cicil ? rupiah(c5.cicil) + '/bln' : 'Belum diisi'}</dd></div>
             </dl>
             <p className="kecil-label">Tujuan</p>
             <p>{isi(p.tujuan)}</p>
@@ -208,8 +208,8 @@ export default function Berkas({ p, lap, lr, pk, c5, skor, slik, dokumen, sumber
       <Lembar no={6} warna="#1a56db" judul="Kemampuan bayar dan riwayat kredit" sub="Simulasi angsuran dan hasil cek riwayat kredit." p={p}>
         <div className="tiga-angka">
           <div><span>Laba bersih rata-rata</span><b>{rupiah(lr.labaBulanan)}<small>/bln</small></b></div>
-          <div><span>Angsuran perkiraan</span><b>{c5.cicil ? rupiah(c5.cicil) : '-'}<small>/bln</small></b></div>
-          <div className={'c-' + c5.daftar[1].warna}><span>Porsi angsuran dari laba</span><b>{!c5.plafon ? '-' : lr.labaBulanan > 0 ? Math.round(c5.rasioCicil * 100) + '%' : 'Laba belum positif'}</b></div>
+          <div><span>Angsuran perkiraan</span><b>{c5.cicil ? <>{rupiah(c5.cicil)}<small>/bln</small></> : 'Belum diisi'}</b></div>
+          <div className={'c-' + c5.daftar[1].warna}><span>Porsi angsuran dari laba</span><b>{!c5.plafon ? 'Belum diisi' : lr.labaBulanan > 0 ? Math.round(c5.rasioCicil * 100) + '%' : 'Laba belum positif'}</b></div>
         </div>
         <div className="meteran-cicil">
           <div className="mc-jalur"><i style={{ width: `${Math.min(100, c5.rasioCicil * 100)}%` }} /></div>
@@ -232,8 +232,8 @@ export default function Berkas({ p, lap, lr, pk, c5, skor, slik, dokumen, sumber
 
       <Lembar no={7} warna="#1a56db" judul="Catatan atas laporan keuangan" sub="Penjelasan cara laporan ini disusun." p={p}>
         <ol className="calk">
-          <li><b>Informasi umum.</b> {isi(p.usaha, 'Usaha ini')} adalah usaha perorangan milik {isi(p.pemilik, 'pemohon')} di bidang {isi(p.jenis, '-').toLowerCase()}, beralamat di {isi(p.alamat)}. Berdiri sejak {isi(p.sejak)} dengan {isi(p.karyawan, '0')} karyawan.</li>
-          <li><b>Dasar penyusunan.</b> Laporan disusun mengacu pada SAK EMKM dalam mata uang Rupiah. Data berasal dari file {sumber} sebanyak {lap.jumlah.toLocaleString('id-ID')} transaksi, periode {periode}. Pendapatan dan beban dicatat saat uang masuk atau keluar dari rekening.</li>
+          <li><b>Informasi umum.</b> {infoUmum(p)}</li>
+          <li><b>Dasar penyusunan.</b> Laporan disusun mengacu pada SAK EMKM dalam mata uang Rupiah. Data berasal dari {sumber} sebanyak {lap.jumlah.toLocaleString('id-ID')} transaksi, periode {periode}. Pendapatan dan beban dicatat saat uang masuk atau keluar dari rekening.</li>
           <li><b>Pendapatan.</b> Terdiri dari penjualan lewat QRIS, transfer, dan setoran tunai hasil penjualan. Penjualan tunai yang tidak disetor ke rekening belum tercatat, jadi pendapatan sebenarnya bisa lebih besar.</li>
           <li><b>Beban.</b> Bahan baku dicatat sebagai beban pokok. Gaji, sewa, listrik, air, internet, dan biaya bank dicatat sebagai beban operasional. Penyusutan aset tetap belum dihitung.</li>
           <li><b>Transaksi pribadi.</b> Tarik tunai dan kiriman pribadi sebesar {rupiah(kas.prive)} dicatat sebagai pengambilan pribadi pemilik, tidak masuk beban usaha. Pembelian peralatan {rupiah(kas.investasi)} dicatat sebagai aset tetap.</li>

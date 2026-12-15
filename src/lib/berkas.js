@@ -175,3 +175,15 @@ export function limaC({ p, lap, lr, pk, slik }) {
     ],
   }
 }
+
+// Kalimat "Informasi umum" di catatan berkas. Bagian yang belum diisi dihilangkan, bukan diganti tanda "-".
+const isi = (v, cadangan = '') => (v && String(v).trim()) || cadangan
+export function infoUmum(p) {
+  const jenis = isi(p.jenis).toLowerCase()
+  const alamat = isi(p.alamat)
+  const sejak = isi(p.sejak)
+  const karyawan = isi(p.karyawan)
+  const kalimat1 = `${isi(p.usaha, 'Usaha ini')} adalah usaha perorangan milik ${isi(p.pemilik, 'pemohon')}${jenis ? `, bergerak di bidang ${jenis}` : ''}${alamat ? `, beralamat di ${alamat}` : ''}.`
+  const kalimat2 = sejak ? `Berdiri sejak ${sejak}${karyawan ? ` dengan ${karyawan} karyawan` : ''}.` : karyawan ? `Memiliki ${karyawan} karyawan.` : ''
+  return [kalimat1, kalimat2].filter(Boolean).join(' ')
+}

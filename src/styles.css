@@ -634,3 +634,18 @@ label:has(> input:disabled) { cursor: not-allowed; }
 /* Berkas draf: teks jelas di kaki setiap halaman, tidak hanya tanda air tipis */
 .berkas-draf .lembar-kaki span:first-child::before { content: 'DRAF. Belum untuk diserahkan ke bank. '; font-weight: 700; color: #b91c1c; }
 .berkas-draf .sampul-kaki p::before { content: 'DRAF. Belum untuk diserahkan ke bank. '; font-weight: 700; color: #fecaca; }
+
+/* Unggah beberapa file */
+.antrean { margin-top: 20px; padding: 22px; background: #fff; border: 1px solid var(--garis); border-radius: 18px; display: grid; gap: 14px; }
+.antrean h2 { font-size: 20px; }
+.antrean ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.antrean li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--garis); }
+.antrean-nama { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.antrean .tombol-oranye { justify-self: start; }
+.tabel-sumber .angka { text-align: right; }
+.tabel-sumber small { color: #5b6b80; }
+.tabel-sumber td, .tabel-sumber th { white-space: nowrap; }
+.tabel-sumber td:first-child { white-space: normal; overflow-wrap: anywhere; min-width: 160px; }
+@media (max-width: 560px) { .antrean li { grid-template-columns: 1fr auto; } .antrean li .redup { display: none; } }
+.lembar-kaki { gap: 16px; }
+.lembar-kaki span:last-child { white-space: nowrap; }

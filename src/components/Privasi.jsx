@@ -3,7 +3,7 @@ import Logo from './Logo.jsx'
 import { KONTAK } from '../kontak.js'
 
 const DATA = [
-  ['Mutasi rekening (PDF atau CSV)', 'Tanggal, keterangan, nominal, dan saldo dibaca untuk menyusun laporan, skor, dan rekomendasi. Nama dan alamat pemilik yang tercetak di kepala mutasi (jika ada) dipakai untuk mengisi data pelengkap.', 'Draf di penyimpanan browser perangkat ini, sampai kamu menghapusnya.'],
+  ['Mutasi rekening (satu atau beberapa file PDF atau CSV)', 'Tanggal, keterangan, nominal, dan saldo dibaca untuk menyusun laporan, skor, dan rekomendasi. Nama dan alamat pemilik yang tercetak di kepala mutasi (jika ada) dipakai untuk mengisi data pelengkap.', 'Draf di penyimpanan browser perangkat ini, sampai kamu menghapusnya.'],
   ['Data pelengkap berkas', 'Yang kamu isi sendiri: nama usaha dan pemilik, alamat, legalitas, NPWP, rencana pinjaman, dan angka neraca.', 'Penyimpanan browser perangkat ini, bersama drafnya.'],
   ['Hasil cek riwayat kredit', 'Status kolektibilitas dan tanggal cek, serta nama file iDeb jika kamu mengunggahnya (isi file tidak dibaca).', 'Penyimpanan browser perangkat ini.'],
   ['NIK dan nama sesuai KTP', 'Diketik hanya untuk formulir cek riwayat kredit.', 'Tidak disimpan. Kolomnya dikosongkan setelah cek selesai.'],

@@ -20,23 +20,44 @@ const KEPALA_ULANG = (t) => /\b(tanggal|tgl|date)\b/i.test(t) && /\b(debit|debet
 
 const HURUF_TERPISAH = /^(\S ){3,}\S/
 
-// Blok identitas gaya BCA: nama pemilik sebaris dengan "NO. REKENING", alamat di margin kiri di bawahnya.
-// Format lain tidak dikenali, jadi tidak ada nama yang ditebak.
+// Blok identitas. Dua gaya dikenali, format lain tidak ditebak:
+// BCA: nama pemilik sebaris dengan "NO. REKENING" (di kirinya), alamat di margin kiri di bawahnya.
+// BRI: baris "Kepada Yth. / To :", lalu nama dan alamat di margin kiri sampai baris "No. Rekening".
+const LABEL_REK = /^no\.?\s*rek(ening)?$/i
+const nomorRekening = (b) => {
+  const i = b.findIndex((x) => LABEL_REK.test(x.str.trim()))
+  return b.slice(i + 1).map((x) => x.str.replace(/^[:\s]+/, '').trim()).find((s) => /\d/.test(s)) ?? ''
+}
 function bacaIdentitas(baris) {
-  const iNama = baris.findIndex((b) => b.some((x) => /^no\.?\s*rek(ening)?$/i.test(x.str.trim())))
-  if (iNama < 0) return null
-  const xKiri = baris[iNama][0].x
-  const kiri = (b) => (b[0] && b[0].x <= xKiri + 15 ? b[0].str.trim() : '')
-  const nama = kiri(baris[iNama])
-  if (!nama) return null
-  const alamat = []
-  for (const b of baris.slice(iNama + 1)) {
-    const s = kiri(b)
-    if (!s) continue
-    if (HURUF_TERPISAH.test(s) || s === '•') break
-    if (!/^indonesia$/i.test(s)) alamat.push(s)
+  const kiriDari = (xKiri) => (b) => (b[0] && b[0].x <= xKiri + 15 ? b[0].str.trim() : '')
+
+  const iNama = baris.findIndex((b) => b.some((x, i) => i > 0 && LABEL_REK.test(x.str.trim())))
+  if (iNama >= 0) {
+    const kiri = kiriDari(baris[iNama][0].x)
+    const nama = kiri(baris[iNama])
+    if (!nama) return null
+    const alamat = []
+    for (const b of baris.slice(iNama + 1)) {
+      const s = kiri(b)
+      if (!s) continue
+      if (HURUF_TERPISAH.test(s) || s === '•') break
+      if (!/^indonesia$/i.test(s)) alamat.push(s)
+    }
+    return { nama, alamat: alamat.join(', '), rekening: nomorRekening(baris[iNama]) }
   }
-  return { nama, alamat: alamat.join(', ') }
+
+  const iKepada = baris.findIndex((b) => /^kepada yth/i.test(b[0]?.str.trim() ?? ''))
+  if (iKepada < 0) return null
+  const kiri = kiriDari(baris[iKepada][0].x)
+  const isi = []
+  let rekening = ''
+  for (const b of baris.slice(iKepada + 1, iKepada + 12)) {
+    if (LABEL_REK.test(b[0]?.str.trim() ?? '')) { rekening = nomorRekening(b); break }
+    const s = kiri(b)
+    if (s) isi.push(s)
+  }
+  if (!rekening || !isi.length) return null
+  return { nama: isi[0], alamat: isi.slice(1).join(', '), rekening }
 }
 
 const jenisKepala = (teks) => KEPALA.find(([, pola]) => pola.test(teks.trim()))?.[0] ?? null
@@ -114,7 +135,7 @@ export function susunCsv(semuaBaris) {
   const id = bacaIdentitas(semuaBaris.slice(0, kepala).filter(Boolean))
   const hasil = [
     ...(periode ? [['Periode', periode[1]]] : []),
-    ...(id ? [['Nama', id.nama], ...(id.alamat ? [['Alamat', id.alamat]] : [])] : []),
+    ...(id ? [['Nama', id.nama], ...(id.alamat ? [['Alamat', id.alamat]] : []), ...(id.rekening ? [['No. rekening', id.rekening]] : [])] : []),
     header,
   ]
   let terakhir = null

@@ -1,10 +1,12 @@
 export const KATEGORI_MASUK = ['Penjualan QRIS', 'Penjualan transfer', 'Pemasukan lain']
 export const KATEGORI_KELUAR = ['Bahan baku', 'Sewa', 'Listrik, air, internet', 'Gaji', 'Biaya bank', 'Pengeluaran lain']
 // Tidak dihitung sebagai pendapatan atau beban usaha
-export const NON_USAHA = ['Modal dan pinjaman', 'Tarik tunai dan pribadi', 'Pembelian peralatan', 'Angsuran pinjaman']
+export const TRANSFER = 'Transfer antar rekening'
+export const NON_USAHA = ['Modal dan pinjaman', 'Tarik tunai dan pribadi', 'Pembelian peralatan', 'Angsuran pinjaman', TRANSFER]
 
 // \b wajib: tanpa batas kata, "kur" cocok ke "KURNIAWAN" dan "fee" ke "COFFEE".
 const ATURAN_KELUAR = [
+  ['Biaya bank', /\b(fee|biaya|admin|adm|administrasi)\b.*\batm\b/i],
   ['Angsuran pinjaman', /\b(angsuran|cicilan|leasing|adira|fif|bayar pinjaman|kredit motor)\b/i],
   ['Tarik tunai dan pribadi', /\b(tarik tunai|tarikan|atm|prive|pribadi)\b/i],
   ['Sewa', /\b(sewa|kontrak|kios|ruko)\b/i],
@@ -33,4 +35,4 @@ export function tebakKategori(t) {
 }
 
 export const pilihanKategori = (arah) =>
-  arah === 'masuk' ? [...KATEGORI_MASUK, 'Modal dan pinjaman'] : [...KATEGORI_KELUAR, 'Pembelian peralatan', 'Angsuran pinjaman', 'Tarik tunai dan pribadi']
+  arah === 'masuk' ? [...KATEGORI_MASUK, 'Modal dan pinjaman', TRANSFER] : [...KATEGORI_KELUAR, 'Pembelian peralatan', 'Angsuran pinjaman', 'Tarik tunai dan pribadi', TRANSFER]

@@ -221,6 +221,11 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
     else { setTab('berkas'); setCetakSetelahTab(true) }
   }
 
+  const banyakFile = data.berkas?.length > 1
+  const sumberLabel = banyakFile ? `${data.berkas.length} file mutasi (${data.berkas.map((b) => b.nama).join(', ')})` : `file ${data.nama}`
+  const samarkan = (r) => (r ? `••••${r.slice(-4)}` : 'Tidak terbaca')
+  const tgl = (s) => tanggalPendek(new Date(`${s}T00:00:00`))
+
   const kelasStatus = skor.total >= 75 ? 'siap' : skor.total >= 50 ? 'hampir' : 'belum'
   const kelasTampil = kelasStatus
   const labelStatus = skor.status
@@ -262,7 +267,7 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
         {tab === 'berkas' && kurang.length > 0 && <p className="galat tanpa-cetak" role="alert">Data wajib belum lengkap: {kurang.join(', ')}. Lengkapi dulu di tab "Analisis dan data" supaya berkas siap dibawa ke bank.</p>}
         {tab === 'berkas' && <p className="pratinjau-info tanpa-cetak">{coba ? 'Pratinjau 2 dari 8 halaman. Cetak dan simpan PDF terbuka di Cek Layak.' : 'Pratinjau berkas A4, 8 halaman. Pilih “Cetak / Simpan PDF”, lalu pilih “Simpan sebagai PDF”.'}</p>}
         <PratinjauBerkas>
-          <Berkas p={p} lap={lap} lr={lr} pk={pk} c5={c5} skor={skor} slik={slikInfo} dokumen={dokumen} sumber={data.nama} coba={coba} perluDicek={perluDicek} />
+          <Berkas p={p} lap={lap} lr={lr} pk={pk} c5={c5} skor={skor} slik={slikInfo} dokumen={dokumen} sumber={sumberLabel} coba={coba} perluDicek={perluDicek} />
         </PratinjauBerkas>
         {tab === 'berkas' && coba && (
           <Terkunci
@@ -274,10 +279,34 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
       </div>
 
       <div id="panel-analisis" role="tabpanel" aria-labelledby="tab-analisis" hidden={tab !== 'analisis'} className={'analisis tanpa-cetak' + (tab === 'analisis' ? '' : ' sembunyi')}>
+      {banyakFile && (
+        <section className="panel tanpa-cetak" id="sumber">
+          <h2>Sumber data</h2>
+          <p className="redup">{data.berkas.length} file digabung dalam satu analisis.</p>
+          <div className="gulir">
+            <table className="tabel tabel-sumber">
+              <thead><tr><th scope="col">File</th><th scope="col">Rekening</th><th scope="col">Periode</th><th scope="col" className="angka">Transaksi</th></tr></thead>
+              <tbody>
+                {data.berkas.map((b) => (
+                  <tr key={b.nama + b.awal}>
+                    <td>{b.nama}</td>
+                    <td>{samarkan(b.rekening)}</td>
+                    <td>{tgl(b.awal)} sampai {tgl(b.akhir)}</td>
+                    <td className="angka">{angka(b.jumlah)}{b.ganda > 0 && <small> ({b.ganda} ganda dibuang)</small>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {data.transfer > 0 && <p className="catatan">{data.transfer} pasang transfer antar rekeningmu sendiri terdeteksi. Keduanya tidak dihitung sebagai pendapatan atau beban. Kalau ada yang keliru, ubah kategorinya di daftar Transaksi.</p>}
+          {data.berkas.some((b) => b.ganda > 0) && <p className="catatan">Transaksi yang sama di periode yang tumpang tindih pada rekening yang sama hanya dihitung sekali.</p>}
+        </section>
+      )}
+
       <section className="ringkas">
         <div className="kotak"><span>Pendapatan usaha</span><b>{rupiah(lap.totalPendapatan)}</b></div>
         <div className="kotak"><span>Beban usaha</span><b>{rupiah(lap.totalBeban)}</b></div>
-        <div className="kotak kotak-navy"><span>Laba bersih</span><b>{rupiah(lap.laba)}</b></div>
+        <div className="kotak kotak-navy"><span>Laba bersih</span><b>{rupiah(lr.labaBersih)}</b></div>
         <div className="kotak"><span>Margin laba</span><b>{Math.round(lap.margin * 100)}%</b></div>
       </section>
 
@@ -489,7 +518,9 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
               <tr className="judul-grup"><td colSpan="2">Beban</td></tr>
               {Object.entries(lap.beban).map(([k, v]) => <tr key={k}><td>{k}</td><td className="kanan">{rupiah(v)}</td></tr>)}
               <tr className="subtotal"><td>Total beban</td><td className="kanan">{rupiah(lap.totalBeban)}</td></tr>
-              <tr className="total"><td>Laba bersih</td><td className="kanan">{rupiah(lap.laba)}</td></tr>
+              <tr className="subtotal"><td>Laba sebelum pajak</td><td className="kanan">{rupiah(lr.labaSebelumPajak)}</td></tr>
+              <tr><td>Beban pajak (PPh final 0,5%)</td><td className="kanan">({rupiah(lr.pajak)})</td></tr>
+              <tr className="total"><td>Laba bersih</td><td className="kanan">{rupiah(lr.labaBersih)}</td></tr>
             </tbody>
           </table>
           <p className="catatan">Modal, pinjaman, tarik tunai, dan pengeluaran pribadi tidak dihitung sebagai pendapatan atau beban usaha.</p>

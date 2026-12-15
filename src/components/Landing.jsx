@@ -141,7 +141,7 @@ export default function Landing() {
             <h2>Cara kerja Layakin</h2>
             <p className="sub">Tiga langkah, tanpa mencatat satu transaksi pun.</p>
             <div className="langkah-baris">
-              <Langkah no="1" judul="Unggah mutasi" teks="Mutasi rekening dalam PDF atau CSV, dari bank mana pun. Semua transaksi di mutasi dibaca.">
+              <Langkah no="1" judul="Unggah mutasi" teks="Mutasi rekening dalam PDF atau CSV, dari bank mana pun. Semua transaksi di mutasi dibaca. Boleh beberapa file sekaligus, beda bank atau beda rekening.">
                 <div className="chip-file"><i />mutasi-rekening.pdf</div>
                 <div className="batang-penuh" />
                 <b className="biru">Terunggah</b>

@@ -13,7 +13,7 @@ export function isiOtomatis(data, lap, lr) {
 
   if (info.pemilik) { nilai.pemilik = rapikanNama(info.pemilik); asal.pemilik = 'Dari nama pemilik rekening di file.' }
   if (info.alamat) { nilai.alamat = rapikanAlamat(info.alamat); asal.alamat = 'Dari alamat di mutasi, biasanya alamat tempat tinggal. Ubah ke alamat usaha kalau berbeda.' }
-  if (info.saldoAwal != null) { nilai.saldoAwal = String(Math.round(info.saldoAwal)); asal.saldoAwal = 'Dari kolom saldo di file.' }
+  if (info.saldoAwal != null) { nilai.saldoAwal = String(Math.round(info.saldoAwal)); asal.saldoAwal = data.berkas?.length > 1 ? 'Jumlah saldo awal tiap rekening dari file. Periksa kalau ada file dari rekening yang sama tanpa nomor rekening.' : 'Dari kolom saldo di file.' }
 
   if (lap.arus.investasi > 0) asal.peralatan = `Pembelian peralatan ${rupiah(lap.arus.investasi)} dari mutasi sudah ditambahkan otomatis.`
 
