@@ -101,7 +101,7 @@ export default function Privasi() {
           <h2 id="p-tanya">8. Pertanyaan</h2>
           <p>
             {KONTAK.email
-              ? <>Pertanyaan tentang privasi dapat dikirim ke <a href={`mailto:${KONTAK.email}`}>{KONTAK.email}</a>.</>
+              ? <>Pertanyaan tentang privasi dapat dikirim ke <a href={`mailto:${KONTAK.email}`}>{KONTAK.email}</a>.{KONTAK.contoh && ' Alamat ini contoh untuk versi prototype, kontak resmi tim akan menggantikannya.'}</>
               : <>Pertanyaan tentang privasi dapat disampaikan lewat bagian <a href="#kontak">Kontak</a> di beranda.</>}
           </p>
         </section>
