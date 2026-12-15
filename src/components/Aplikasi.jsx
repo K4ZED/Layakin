@@ -4,24 +4,10 @@ import Hasil from './Hasil.jsx'
 import { bacaCsv } from '../lib/parse.js'
 import { bacaTeksPdf } from '../lib/pdf.js'
 import { tebakKategoriDetail } from '../lib/kategori.js'
-import { kunciBulan } from '../lib/format.js'
 import { ambilDraf, simpanDraf, hapusForm } from '../lib/simpan.js'
 
 const simpan = (k, v) => { try { localStorage.setItem(k, v) } catch {} }
 const ambil = (k, d) => { try { return localStorage.getItem(k) ?? d } catch { return d } }
-
-// Mode coba: hanya 3 bulan terakhir yang dihitung.
-// Saldo awal ikut digeser ke awal periode yang dipotong supaya laporan tetap nyambung.
-function potongTigaBulan(transaksi, info = {}) {
-  const bulan = [...new Set(transaksi.map((t) => kunciBulan(t.tanggal)))].sort().slice(-3)
-  const dipotong = transaksi.filter((t) => bulan.includes(kunciBulan(t.tanggal)))
-  let saldoAwal = info.saldoAwal
-  if (saldoAwal != null) {
-    const sebelum = transaksi.filter((t) => !bulan.includes(kunciBulan(t.tanggal)))
-    saldoAwal += sebelum.reduce((s, t) => s + (t.arah === 'masuk' ? t.nominal : -t.nominal), 0)
-  }
-  return { transaksi: dipotong, info: { ...info, saldoAwal } }
-}
 
 export default function Aplikasi() {
   const [drafAwal] = useState(ambilDraf)
@@ -79,18 +65,20 @@ export default function Aplikasi() {
 
   const bacaFile = async (file) => {
     if (!file) return
-    if (kuotaHabis) return setGalat('Masa coba hanya untuk 1 berkas. Pindah ke Pro untuk membuat berkas lain.')
-    if (!/\.pdf$/i.test(file.name)) {
-      setGalat('Pilih laporan mutasi dalam format PDF.')
+    if (kuotaHabis) return setGalat('Cek pertama gratis hanya 1 kali. Pilih Cek Layak (Rp25.000) untuk cek berikutnya.')
+    const csv = /\.csv$/i.test(file.name)
+    if (!csv && !/\.pdf$/i.test(file.name)) {
+      setGalat('Pilih mutasi dalam format PDF atau CSV.')
       return
     }
+    if (csv && file.size > 25 * 1024 * 1024) return setGalat('Ukuran CSV terlalu besar. Maksimal 25 MB.')
     setSibuk(true)
     setGalat('')
     try {
-      const teks = await bacaTeksPdf(file)
+      const teks = csv ? await file.text() : await bacaTeksPdf(file)
       olah(teks, file.name)
     } catch (e) {
-      setGalat(e.message || 'File PDF tidak bisa dibaca.')
+      setGalat(e.message || 'File tidak bisa dibaca.')
     } finally {
       setSibuk(false)
     }
@@ -113,9 +101,7 @@ export default function Aplikasi() {
     setGalat('')
   }
 
-  const data = mentah && (coba
-    ? { ...mentah, ...potongTigaBulan(mentah.transaksi, mentah.info), transaksiPenuh: mentah.transaksi }
-    : { ...mentah, transaksiPenuh: mentah.transaksi })
+  const data = mentah
   const setData = (d) => {
     if (d === null) {
       hapusForm()
@@ -140,9 +126,9 @@ export default function Aplikasi() {
         <div className="wadah nav">
           <Logo href="#top" />
           <nav aria-label="Navigasi aplikasi">
-            <div className="paket" role="group" aria-label="Simulasi paket">
-              <button className={coba ? 'aktif' : ''} onClick={() => gantiPaket('coba')}>Coba gratis</button>
-              <button className={!coba ? 'aktif' : ''} onClick={() => gantiPaket('pro')}>Pro</button>
+            <div className="paket" role="group" aria-label="Simulasi pembayaran">
+              <button className={coba ? 'aktif' : ''} onClick={() => gantiPaket('coba')}>Cek pertama gratis</button>
+              <button className={!coba ? 'aktif' : ''} onClick={() => gantiPaket('pro')}>Cek Layak</button>
             </div>
             <a href="#top">Kembali ke beranda</a>
           </nav>
@@ -153,10 +139,10 @@ export default function Aplikasi() {
         <div className="pita-coba tanpa-cetak">
           <div className="wadah pita-isi">
             <span>
-              <b>Masa coba gratis 14 hari.</b> Batasannya: 1 berkas, hanya 3 bulan terakhir yang dihitung, dan berkas bertanda DRAF sehingga belum bisa dibawa ke bank.
-              {kuotaHabis && ' Kuota berkas sudah terpakai.'}
+              <b>Cek pertama gratis.</b> Seluruh periode dibaca, skor dan laba rugi terbuka. Rekomendasi lembaga, daftar transaksi, dan berkas lengkap terbuka lewat Cek Layak, Rp25.000 per cek.
+              {kuotaHabis && ' Cek pertama gratis sudah terpakai.'}
             </span>
-            {jumlahBerkas > 0 && <button type="button" className="tautan-kuota" onClick={resetKuota}>Reset kuota coba</button>}
+            {jumlahBerkas > 0 && <button type="button" className="tautan-kuota" onClick={resetKuota}>Reset cek pertama</button>}
           </div>
         </div>
       )}
@@ -182,8 +168,8 @@ export default function Aplikasi() {
         <Hasil data={data} setData={setData} coba={coba} kuotaHabis={kuotaHabis} kePro={() => gantiPaket('pro')} />
       ) : (
         <main className="wadah unggah">
-          <h1>Unggah riwayat QRIS atau mutasi rekening</h1>
-          <p className="sub">Layakin membaca transaksinya, lalu menyusun laporan laba rugi, arus kas, skor kesiapan kredit, dan rekomendasi lembaga yang cocok.</p>
+          <h1>Unggah mutasi rekening</h1>
+          <p className="sub">Layakin membaca semua transaksi di mutasi (QRIS, transfer, tunai, tarik tunai), lalu menyusun laporan laba rugi, arus kas, skor kesiapan kredit, dan rekomendasi lembaga yang cocok.</p>
 
           <div
             className={'zona' + (seret ? ' zona-aktif' : '')}
@@ -194,16 +180,16 @@ export default function Aplikasi() {
             <svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#1a56db" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 16V4" /><path d="M7 9l5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
             </svg>
-            <p className="zona-judul">Seret laporan mutasi PDF ke sini</p>
+            <p className="zona-judul">Seret mutasi PDF atau CSV ke sini</p>
             <p className="redup">atau</p>
-            <input ref={input} id="file" type="file" accept=".pdf,application/pdf" hidden onChange={(e) => { bacaFile(e.target.files[0]); e.target.value = '' }} />
+            <input ref={input} id="file" type="file" accept=".pdf,.csv,application/pdf,text/csv" hidden onChange={(e) => { bacaFile(e.target.files[0]); e.target.value = '' }} />
             <div className="baris-tombol tengah">
               <button className="tombol tombol-biru" onClick={() => input.current.click()} disabled={sibuk || kuotaHabis}>Pilih file</button>
               <button className="tombol tombol-garis" onClick={pakaiContoh} disabled={sibuk}>Coba dengan data contoh</button>
             </div>
-            {coba && <p className="redup catatan-kuota">Data contoh tidak memakai kuota coba.</p>}
-            {sibuk && <p className="redup">Membaca teks dan transaksi di PDF...</p>}
-            {kuotaHabis && <button className="tombol tombol-oranye" onClick={() => gantiPaket('pro')}>Pindah ke Pro</button>}
+            {coba && <p className="redup catatan-kuota">Data contoh tidak memakai jatah cek pertama gratis.</p>}
+            {sibuk && <p className="redup">Membaca transaksi di file...</p>}
+            {kuotaHabis && <button className="tombol tombol-oranye" onClick={() => gantiPaket('pro')}>Cek Layak, Rp25.000</button>}
           </div>
 
           {galat && <p className="galat" role="alert">{galat}</p>}
@@ -211,7 +197,7 @@ export default function Aplikasi() {
           <div className="info-baris">
             <div>
               <h3>Format yang didukung</h3>
-              <p>PDF laporan mutasi yang teksnya bisa diseleksi. Layakin mengenali tanggal, keterangan, nominal, debit, dan kredit secara lokal. Periksa transaksinya setelah impor; PDF hasil pindai belum didukung.</p>
+              <p>PDF mutasi yang teksnya bisa diseleksi, atau CSV hasil unduhan internet banking. Layakin mengenali tanggal, keterangan, nominal, debit, dan kredit secara lokal. Periksa transaksinya setelah impor; PDF hasil pindai belum didukung.</p>
               <a href="./contoh-mutasi.pdf" download>Unduh PDF contoh (data ilustrasi)</a>
             </div>
             <div>

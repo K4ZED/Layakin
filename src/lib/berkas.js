@@ -57,7 +57,7 @@ export const PROFIL_CONTOH = {
 }
 
 export const DOKUMEN = [
-  { id: 'mutasi', nama: 'Mutasi rekening atau riwayat QRIS', otomatis: true },
+  { id: 'mutasi', nama: 'Mutasi rekening (PDF atau CSV)', otomatis: true },
   { id: 'lapkeu', nama: 'Laporan keuangan (laba rugi, posisi keuangan, arus kas)', otomatis: true },
   { id: 'ktp', nama: 'KTP pemohon (dan pasangan jika sudah menikah)' },
   { id: 'kk', nama: 'Kartu Keluarga' },
@@ -149,7 +149,7 @@ export function limaC({ p, lap, lr, pk, slik }) {
       {
         kode: 'Capacity', judul: 'Kemampuan bayar',
         warna: !plafon ? 'kuning' : rasioCicil <= 0.35 ? 'hijau' : rasioCicil <= 0.5 ? 'kuning' : 'merah',
-        nilai: plafon ? `${pct(rasioCicil)} dari laba` : 'Isi rencana pinjaman',
+        nilai: !plafon ? 'Isi rencana pinjaman' : lr.labaBulanan > 0 ? `${pct(rasioCicil)} dari laba` : 'Laba belum positif',
         isi: plafon ? `Perkiraan angsuran Rp${Math.round(cicil).toLocaleString('id-ID')} per bulan, laba bersih rata-rata Rp${Math.round(lr.labaBulanan).toLocaleString('id-ID')} per bulan.` : 'Jumlah pinjaman belum diisi.',
       },
       {
@@ -160,9 +160,9 @@ export function limaC({ p, lap, lr, pk, slik }) {
       },
       {
         kode: 'Collateral', judul: 'Agunan',
-        warna: plafon && plafon <= 100000000 ? 'hijau' : pk.totalTetap >= plafon ? 'kuning' : 'merah',
-        nilai: plafon && plafon <= 100000000 ? 'Tanpa agunan tambahan' : 'Perlu agunan',
-        isi: plafon && plafon <= 100000000
+        warna: !plafon ? 'kuning' : plafon <= 100000000 ? 'hijau' : pk.totalTetap >= plafon ? 'kuning' : 'merah',
+        nilai: !plafon ? 'Isi rencana pinjaman' : plafon <= 100000000 ? 'Tanpa agunan tambahan' : 'Perlu agunan',
+        isi: !plafon ? 'Jumlah pinjaman belum diisi.' : plafon <= 100000000
           ? 'Untuk KUR sampai Rp100 juta, agunan pokoknya usaha yang dibiayai. Program lain bisa berbeda.'
           : `Aset tetap yang tercatat Rp${Math.round(pk.totalTetap).toLocaleString('id-ID')}.`,
       },

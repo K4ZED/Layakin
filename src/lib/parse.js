@@ -39,7 +39,8 @@ export function bacaAngka(teks) {
   return negatif ? -n : n
 }
 
-export function bacaTanggal(teks, tahunBawaan = new Date().getFullYear()) {
+// pasti: tahunBawaan berasal dari dokumen (judul periode), jadi tidak perlu digeser ke tahun lalu.
+export function bacaTanggal(teks, tahunBawaan = new Date().getFullYear(), pasti = false) {
   if (teks == null) return null
   const s = String(teks).trim()
   if (!s) return null
@@ -49,12 +50,18 @@ export function bacaTanggal(teks, tahunBawaan = new Date().getFullYear()) {
   if (m) return buat(+m[3] < 100 ? 2000 + +m[3] : +m[3], +m[2] - 1, +m[1])
   m = s.match(/^(\d{1,2})[-/\s]+([A-Za-z]{3,9})[-/\s,]*(\d{2,4})?/)
   if (m && BULAN[m[2].toLowerCase()] != null) {
-    const th = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : tahunBawaan
-    return buat(th, BULAN[m[2].toLowerCase()], +m[1])
+    if (!m[3]) return tanpaTahun(tahunBawaan, BULAN[m[2].toLowerCase()], +m[1], pasti)
+    return buat(+m[3] < 100 ? 2000 + +m[3] : +m[3], BULAN[m[2].toLowerCase()], +m[1])
   }
-  m = s.match(/^(\d{1,2})[-/](\d{1,2})$/)
-  if (m) return buat(tahunBawaan, +m[2] - 1, +m[1])
+  m = s.match(/^(\d{1,2})[-/](\d{1,2})(?=\s|$)/)
+  if (m) return tanpaTahun(tahunBawaan, +m[2] - 1, +m[1], pasti)
   return null
+}
+
+// Mutasi tidak mungkin bertanggal di masa depan: "20/12" yang dibaca bulan Januari berarti tahun lalu.
+function tanpaTahun(y, m, d, pasti) {
+  const t = buat(y, m, d)
+  return !pasti && t && t > new Date() ? buat(y - 1, m, d) : t
 }
 
 function buat(y, m, d) {
@@ -99,10 +106,14 @@ export function bacaCsv(teks) {
     throw new Error('Kolom tidak dikenali. File perlu punya kolom tanggal dan kolom nominal (atau debit dan kredit).')
   }
   const info = {}
+  let tahun = null
   for (let i = 0; i < iHeader; i++) {
     const teksBaris = baris[i].map((x) => String(x ?? '').trim()).filter(Boolean).join(' ')
+    tahun ??= +teksBaris.match(/period[e]?\b.*?\b(20\d\d)\b/i)?.[1] || null
     const m = teksBaris.match(/^(nama|atas nama|nama nasabah|account name|name)\s*[:,]?\s*:?\s*(.+)$/i)
     if (m && !info.pemilik) info.pemilik = m[2].replace(/^[:\s]+/, '').trim()
+    const a = teksBaris.match(/^alamat\s*[:,]?\s*(.+)$/i)
+    if (a && !info.alamat) info.alamat = a[1].trim()
   }
   const peta = petakan(baris[iHeader])
   if (peta.tanggal == null) throw new Error('Kolom tanggal tidak ditemukan.')
@@ -114,9 +125,10 @@ export function bacaCsv(teks) {
   let dilewati = 0
   for (let i = iHeader + 1; i < baris.length; i++) {
     const r = baris[i]
-    const tanggal = bacaTanggal(r[peta.tanggal])
+    const tanggal = tahun ? bacaTanggal(r[peta.tanggal], tahun, true) : bacaTanggal(r[peta.tanggal])
     if (!tanggal) { dilewati++; continue }
     const keterangan = peta.keterangan != null ? String(r[peta.keterangan] ?? '').trim() : ''
+    if (/^saldo (awal|akhir)\b/i.test(keterangan)) continue
     let nominal = null
     let arah = null
     const debit = peta.debit != null ? bacaAngka(r[peta.debit]) : null

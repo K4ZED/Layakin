@@ -28,6 +28,13 @@ function Lembar({ no, warna, judul, sub, p, children }) {
 
 const Baris = ({ a, b, kelas = '' }) => <tr className={kelas}><td>{a}</td><td className="kanan">{b}</td></tr>
 
+// Kota untuk tanda tangan: bagian beralamat "Kota 12345" kalau ada, selain itu bagian ke-dua dari belakang ("..., Kota, Provinsi").
+function kotaTtd(alamat) {
+  const bagian = String(alamat ?? '').split(',').map((x) => x.trim()).filter(Boolean)
+  const kodePos = bagian.find((x) => /^\D+\s\d{5}$/.test(x))
+  return (kodePos ? kodePos.replace(/\s\d{5}$/, '') : bagian.slice(-2, -1)[0]) || ''
+}
+
 export default function Berkas({ p, lap, lr, pk, c5, skor, slik, dokumen, sumber, coba, perluDicek = 0 }) {
   const periode = `${tanggalPendek(lap.awal)} s.d. ${tanggalPendek(lap.akhir)}`
   const dibuat = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -108,6 +115,8 @@ export default function Berkas({ p, lap, lr, pk, c5, skor, slik, dokumen, sumber
         <p className="catatan-b">Hijau berarti baik, kuning perlu perhatian, merah perlu diperbaiki. Penilaian ini perkiraan Layakin, keputusan tetap di bank.</p>
       </Lembar>
 
+      {!coba && (
+        <>
       <Lembar no={3} warna="#1a56db" judul="Laporan laba rugi" sub={`Untuk periode ${periode}`} p={p}>
         <div className="dua dua-lebar">
           <table className="tabel-b">
@@ -200,7 +209,7 @@ export default function Berkas({ p, lap, lr, pk, c5, skor, slik, dokumen, sumber
         <div className="tiga-angka">
           <div><span>Laba bersih rata-rata</span><b>{rupiah(lr.labaBulanan)}<small>/bln</small></b></div>
           <div><span>Angsuran perkiraan</span><b>{c5.cicil ? rupiah(c5.cicil) : '-'}<small>/bln</small></b></div>
-          <div className={'c-' + c5.daftar[1].warna}><span>Porsi angsuran dari laba</span><b>{c5.plafon ? Math.round(c5.rasioCicil * 100) + '%' : '-'}</b></div>
+          <div className={'c-' + c5.daftar[1].warna}><span>Porsi angsuran dari laba</span><b>{!c5.plafon ? '-' : lr.labaBulanan > 0 ? Math.round(c5.rasioCicil * 100) + '%' : 'Laba belum positif'}</b></div>
         </div>
         <div className="meteran-cicil">
           <div className="mc-jalur"><i style={{ width: `${Math.min(100, c5.rasioCicil * 100)}%` }} /></div>
@@ -214,11 +223,10 @@ export default function Berkas({ p, lap, lr, pk, c5, skor, slik, dokumen, sumber
           </div>
           <div className="kotak-b">
             <p className="kecil-label">Skor kesiapan kredit Layakin</p>
-            <b className="angka-sedang">{skor.total} / 100 · {coba ? 'Skor sementara' : skor.status}</b>
+            <b className="angka-sedang">{skor.total} / 100 · {skor.status}</b>
             <p>Dari panjang riwayat, kestabilan pendapatan, margin, keaktifan transaksi, dan arus kas.</p>
           </div>
         </div>
-        {coba && <p className="catatan-b">Mode coba: skor dihitung dari 3 bulan terakhir, bukan seluruh riwayat yang diunggah.</p>}
         <p className="catatan-b">Hasil cek SLIK langsung masih simulasi. Angsuran dihitung dengan bunga dan tenor yang diisi pemohon.</p>
       </Lembar>
 
@@ -248,10 +256,12 @@ export default function Berkas({ p, lap, lr, pk, c5, skor, slik, dokumen, sumber
           <p className="kecil-label">Pernyataan pemohon</p>
           <p>Saya yang bertanda tangan di bawah ini menyatakan bahwa data dalam berkas ini sesuai dengan keadaan usaha saya yang sebenarnya, dan saya bersedia memberikan data tambahan jika diminta oleh lembaga keuangan.</p>
           <div className="ttd">
-            <div><p>{isi(p.alamat, '').split(',').slice(-2, -1)[0]?.trim() || '..................'}, {dibuat}</p><div className="ttd-ruang" /><p className="ttd-nama">{isi(p.pemilik, '..............................')}</p><p>Pemilik usaha</p></div>
+            <div><p>{kotaTtd(p.alamat) || '..................'}, {dibuat}</p><div className="ttd-ruang" /><p className="ttd-nama">{isi(p.pemilik, '..............................')}</p><p>Pemilik usaha</p></div>
           </div>
         </div>
       </Lembar>
+        </>
+      )}
     </div>
   )
 }

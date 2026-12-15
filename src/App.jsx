@@ -1,21 +1,32 @@
 import { useEffect, useState } from 'react'
 import Landing from './components/Landing.jsx'
 import Aplikasi from './components/Aplikasi.jsx'
+import Privasi from './components/Privasi.jsx'
 
-const diAplikasi = () => window.location.hash.startsWith('#/app')
+const bacaHalaman = () => {
+  const h = window.location.hash
+  return h.startsWith('#/app') ? 'app' : h.startsWith('#/privasi') ? 'privasi' : 'beranda'
+}
 
 export default function App() {
-  const [aplikasi, setAplikasi] = useState(diAplikasi())
+  const [halaman, setHalaman] = useState(bacaHalaman())
   const [tampilkanKeAtas, setTampilkanKeAtas] = useState(false)
 
   useEffect(() => {
-    const ubah = () => {
-      setAplikasi(diAplikasi())
-      if (diAplikasi()) window.scrollTo(0, 0)
-    }
+    const ubah = () => setHalaman(bacaHalaman())
     window.addEventListener('hashchange', ubah)
     return () => window.removeEventListener('hashchange', ubah)
   }, [])
+
+  useEffect(() => {
+    // Halaman baru dimuat setelah hash berubah, jadi lompat ke anchor-nya sendiri.
+    const id = window.location.hash.slice(1)
+    if (halaman !== 'beranda' || !id || id.startsWith('/')) {
+      window.scrollTo(0, 0)
+      return
+    }
+    window.requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView())
+  }, [halaman])
 
   useEffect(() => {
     const periksaGulir = () => setTampilkanKeAtas(window.scrollY > 420)
@@ -41,7 +52,7 @@ export default function App() {
 
   return (
     <>
-      {aplikasi ? <Aplikasi /> : <Landing />}
+      {halaman === 'app' ? <Aplikasi /> : halaman === 'privasi' ? <Privasi /> : <Landing />}
       <button
         type="button"
         className={'ke-atas' + (tampilkanKeAtas ? ' tampil' : '')}

@@ -2,7 +2,7 @@
 // Ini aturan sederhana buatan tim Layakin, BUKAN skor kredit resmi bank, OJK, atau SLIK.
 const batas = (x) => Math.max(0, Math.min(1, x))
 
-export function hitungSkor(lap, { coba = false } = {}) {
+export function hitungSkor(lap) {
   const n = lap.bulan.length
   const pendapatanBulanan = lap.bulan.map((b) => b.pendapatan)
   const rata = pendapatanBulanan.reduce((a, b) => a + b, 0) / (n || 1)
@@ -15,12 +15,8 @@ export function hitungSkor(lap, { coba = false } = {}) {
     {
       key: 'riwayat', nama: 'Panjang riwayat', maks: 20,
       nilai: 20 * batas(n / 6),
-      catatan: coba
-        ? `${n} bulan data (mode coba). Skor dihitung dari 3 bulan terakhir.`
-        : `${n} bulan data. Nilai penuh mulai 6 bulan.`,
-      saran: coba
-        ? 'Mode coba hanya menilai 3 bulan terakhir. Buka Pro untuk menilai seluruh riwayat.'
-        : 'Unggah riwayat minimal 6 bulan terakhir.',
+      catatan: `${n} bulan data. Nilai penuh mulai 6 bulan.`,
+      saran: 'Unggah riwayat minimal 6 bulan terakhir.',
     },
     {
       key: 'stabil', nama: 'Kestabilan pendapatan', maks: 25,
@@ -38,7 +34,7 @@ export function hitungSkor(lap, { coba = false } = {}) {
       key: 'aktif', nama: 'Keaktifan transaksi', maks: 15,
       nilai: 15 * batas(rasioAktif / 0.7),
       catatan: `Ada pemasukan di ${lap.hariAktif} dari ${lap.rentangHari} hari.`,
-      saran: 'Arahkan lebih banyak pembayaran lewat QRIS atau rekening usaha supaya tercatat.',
+      saran: 'Arahkan lebih banyak pembayaran lewat rekening usaha (QRIS atau transfer) supaya tercatat.',
     },
     {
       key: 'kas', nama: 'Arus kas positif', maks: 15,

@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node scripts/test-logic.mjs",
-    "contoh": "node scripts/buat-contoh.mjs"
+    "contoh": "node scripts/buat-contoh.mjs",
+    "contoh:pdf": "node scripts/buat-contoh-pdf.mjs"
   },
   "dependencies": {
     "papaparse": "^5.4.1",

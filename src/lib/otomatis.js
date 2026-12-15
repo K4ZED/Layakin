@@ -3,6 +3,8 @@ import { angsuran } from './berkas.js'
 import { rupiah } from './format.js'
 
 const rapikanNama = (s) => s.toLowerCase().replace(/\b\w/g, (h) => h.toUpperCase())
+// Alamat di mutasi dicetak kapital. RT, RW, dan nomor gang romawi tetap kapital.
+const rapikanAlamat = (s) => rapikanNama(s).replace(/\b(Rt|Rw)(?=\d|\b)/g, (h) => h.toUpperCase()).replace(/\b(Gg\.?|Gang) ([IVXivx]+)\b/g, (_, g, r) => `${g} ${r.toUpperCase()}`)
 
 export function isiOtomatis(data, lap, lr) {
   const nilai = {}
@@ -10,6 +12,7 @@ export function isiOtomatis(data, lap, lr) {
   const info = data.info || {}
 
   if (info.pemilik) { nilai.pemilik = rapikanNama(info.pemilik); asal.pemilik = 'Dari nama pemilik rekening di file.' }
+  if (info.alamat) { nilai.alamat = rapikanAlamat(info.alamat); asal.alamat = 'Dari alamat di mutasi, biasanya alamat tempat tinggal. Ubah ke alamat usaha kalau berbeda.' }
   if (info.saldoAwal != null) { nilai.saldoAwal = String(Math.round(info.saldoAwal)); asal.saldoAwal = 'Dari kolom saldo di file.' }
 
   if (lap.arus.investasi > 0) asal.peralatan = `Pembelian peralatan ${rupiah(lap.arus.investasi)} dari mutasi sudah ditambahkan otomatis.`
