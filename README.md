@@ -19,6 +19,12 @@ Perintah lain:
 - `npm test` menguji logika baca CSV, laporan, dan skor
 - `npm run contoh` membuat ulang `public/contoh-mutasi.csv`
 
+## CI/CD
+
+Workflow GitHub Actions di `.github/workflows/develop.yml` menjalankan `npm ci`, `npm test`, dan `npm run build` pada setiap pull request menuju `develop` dan setiap push ke `develop`. Push yang berhasil ke `develop` juga menerbitkan hasil build ke GitHub Pages; pull request hanya menjalankan pemeriksaan.
+
+Untuk deploy pertama, buka **Settings → Pages** di repo GitHub dan pilih **GitHub Actions** sebagai sumber publikasi. `main` tidak memicu deploy dari workflow ini.
+
 ## Struktur
 
 - `src/components/Landing.jsx` landing page
