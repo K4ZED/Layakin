@@ -20,11 +20,15 @@ const ATURAN_MASUK = [
   ['Penjualan transfer', /(trf|transfer|trsf|bi-?fast|setor|pembayaran|bayar)/i],
 ]
 
-export function tebakKategori(t) {
+export function tebakKategoriDetail(t) {
   const aturan = t.arah === 'masuk' ? ATURAN_MASUK : ATURAN_KELUAR
-  for (const [nama, pola] of aturan) if (pola.test(t.keterangan)) return nama
-  if (t.arah === 'masuk') return t.keterangan ? 'Pemasukan lain' : 'Penjualan QRIS'
-  return 'Pengeluaran lain'
+  for (const [nama, pola] of aturan) if (pola.test(t.keterangan)) return { nama, yakin: true }
+  if (t.arah === 'masuk') return { nama: t.keterangan ? 'Pemasukan lain' : 'Penjualan QRIS', yakin: false }
+  return { nama: 'Pengeluaran lain', yakin: false }
+}
+
+export function tebakKategori(t) {
+  return tebakKategoriDetail(t).nama
 }
 
 export const pilihanKategori = (arah) =>

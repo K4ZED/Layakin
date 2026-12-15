@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Meter from './Meter.jsx'
 import Berkas from './Berkas.jsx'
 import { PROFIL_CONTOH, PROFIL_KOSONG, DOKUMEN, BIDANG_USAHA, WAJIB_BIDANG, LABEL_ASET, sesuaikanBidang, labaRugi, posisiKeuangan, limaC } from '../lib/berkas.js'
@@ -7,37 +7,65 @@ import { susunLaporan } from '../lib/laporan.js'
 import { hitungSkor } from '../lib/skor.js'
 import { pilihanKategori } from '../lib/kategori.js'
 import { nilaiLembaga, URUTAN, KOLEKTIBILITAS } from '../lib/lembaga.js'
-import { rupiah, angka, labelBulan, tanggalPendek } from '../lib/format.js'
+import { Batang } from './Grafik.jsx'
+import { ambilForm, simpanForm } from '../lib/simpan.js'
+import { rupiah, angka, labelBulan, tanggalPendek, bacaUangInput, formatUangInput } from '../lib/format.js'
 
 const PER_HALAMAN = 25
 
-function GrafikBulan({ bulan }) {
-  const maks = Math.max(1, ...bulan.flatMap((b) => [b.kasMasuk, b.kasKeluar]))
+// Menyesuaikan pratinjau A4 (210mm) dengan lebar layar. Tidak dipakai saat cetak.
+function PratinjauBerkas({ children }) {
+  const luar = useRef(null)
+  const isi = useRef(null)
+  const [ukuran, setUkuran] = useState({ skala: 1, geser: 0, tinggi: null })
+
+  useEffect(() => {
+    const el = luar.current
+    const konten = isi.current
+    if (!el || !konten) return
+    const ukur = () => {
+      const lebar = el.clientWidth
+      const asli = konten.scrollWidth || 1
+      const skala = Math.min(1, lebar / asli)
+      setUkuran({
+        skala,
+        geser: Math.max(0, (lebar - asli * skala) / 2),
+        tinggi: konten.scrollHeight * skala,
+      })
+    }
+    ukur()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(ukur)
+    ro.observe(el)
+    ro.observe(konten)
+    return () => ro.disconnect()
+  }, [])
+
   return (
-    <div className="grafik" role="img" aria-label="Grafik kas masuk dan kas keluar per bulan">
-      {bulan.map((b) => (
-        <div className="grafik-kol" key={b.bulan}>
-          <div className="grafik-batang">
-            <i className="b-masuk" style={{ height: `${(b.kasMasuk / maks) * 100}%` }} title={`Masuk ${rupiah(b.kasMasuk)}`} />
-            <i className="b-keluar" style={{ height: `${(b.kasKeluar / maks) * 100}%` }} title={`Keluar ${rupiah(b.kasKeluar)}`} />
-          </div>
-          <span>{labelBulan(b.bulan)}</span>
-        </div>
-      ))}
+    <div className="pratinjau-skala" ref={luar} style={ukuran.tinggi ? { height: ukuran.tinggi } : undefined}>
+      <div className="pratinjau-isi" ref={isi} style={{ transform: `translateX(${ukuran.geser}px) scale(${ukuran.skala})` }}>
+        {children}
+      </div>
     </div>
   )
 }
 
 export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
-  const contoh = data.nama === 'contoh-mutasi.csv'
+  const contoh = data.nama === 'Data contoh'
   const [tab, setTab] = useState('analisis')
+  const [formAwal] = useState(ambilForm)
   const [oto] = useState(() => {
     const l = susunLaporan(data.transaksi)
     return isiOtomatis(data, l, labaRugi(l))
   })
-  const [p, setP] = useState(() => sesuaikanBidang({ ...PROFIL_KOSONG, ...oto.nilai, ...(contoh ? PROFIL_CONTOH : {}) }))
-  const [diubah, setDiubah] = useState({})
+  const [p, setP] = useState(() => {
+    const dasar = sesuaikanBidang({ ...PROFIL_KOSONG, ...oto.nilai, ...(contoh ? PROFIL_CONTOH : {}) })
+    return formAwal?.p ? { ...dasar, ...formAwal.p } : dasar
+  })
+  const [diubah, setDiubah] = useState(() => formAwal?.diubah || {})
   const ubahP = (k) => (e) => { setP({ ...p, [k]: e.target.value }); setDiubah({ ...diubah, [k]: true }) }
+  const ubahUang = (k) => (e) => { setP({ ...p, [k]: bacaUangInput(e.target.value) }); setDiubah({ ...diubah, [k]: true }) }
+  const uang = (k) => ({ inputMode: 'numeric', value: formatUangInput(p[k]), onChange: ubahUang(k) })
   const Oto = ({ k }) => (oto.asal[k] && !diubah[k] ? <small className="oto">{oto.asal[k]}</small> : null)
   const jumlahOto = Object.keys(oto.nilai).length
   const wajibAset = WAJIB_BIDANG[p.jenis] || {}
@@ -49,25 +77,44 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
   ]
   const kolomAset = (k, label, wajib) => (
     <label key={k}><span>{label}{wajib && <span className="wajib">wajib</span>}</span>
-      <input inputMode="numeric" value={p[k]} onChange={ubahP(k)} className={wajib && p[k] === '' ? 'kosong' : ''} /><Oto k={k} />
+      <input {...uang(k)} className={wajib && p[k] === '' ? 'kosong' : ''} /><Oto k={k} />
     </label>
   )
-  const [dokumen, setDokumen] = useState(contoh ? { ktp: true, kk: true, izin: true, npwp: true, foto: true } : {})
+  const [dokumen, setDokumen] = useState(() => formAwal?.dokumen ?? (contoh ? { ktp: true, kk: true, izin: true, npwp: true, foto: true } : {}))
   const [halaman, setHalaman] = useState(0)
   const lap = useMemo(() => susunLaporan(data.transaksi), [data.transaksi])
-  const skor = useMemo(() => hitungSkor(lap), [lap])
-  const [ideb, setIdeb] = useState(null)
-  const [kol, setKol] = useState('')
+  const transaksiPenuh = data.transaksiPenuh || data.transaksi
+  const lapPenuh = useMemo(() => susunLaporan(transaksiPenuh), [transaksiPenuh])
+  const skor = useMemo(() => hitungSkor(lap, { coba }), [lap, coba])
+  const skorPenuh = useMemo(() => hitungSkor(lapPenuh), [lapPenuh])
+  const [ideb, setIdeb] = useState(() => formAwal?.ideb ?? null)
+  const [kol, setKol] = useState(() => formAwal?.kol ?? '')
   const [urutan, setUrutan] = useState('cocok')
   const [buka, setBuka] = useState(null)
-  const [caraSlik, setCaraSlik] = useState('langsung')
+  const [caraSlik, setCaraSlik] = useState(() => formAwal?.caraSlik || 'langsung')
   const [nik, setNik] = useState('')
   const [namaKtp, setNamaKtp] = useState('')
   const [izin, setIzin] = useState(false)
   const [skenario, setSkenario] = useState('1')
   const [mengecek, setMengecek] = useState(false)
   const [galatCek, setGalatCek] = useState('')
-  const [hasilCek, setHasilCek] = useState(null)
+  const [hasilCek, setHasilCek] = useState(() => formAwal?.hasilCek ?? null)
+  const [cari, setCari] = useState('')
+  const [saring, setSaring] = useState('semua')
+  const [pilih, setPilih] = useState(() => new Set())
+  const [kategoriMassal, setKategoriMassal] = useState('')
+  const [konfirmasi, setKonfirmasi] = useState(false)
+  const [konfirmasiCetak, setKonfirmasiCetak] = useState(false)
+  const [cetakSetelahTab, setCetakSetelahTab] = useState(false)
+
+  useEffect(() => {
+    simpanForm({ p, diubah, dokumen, ideb, kol, caraSlik, hasilCek })
+  }, [p, diubah, dokumen, ideb, kol, caraSlik, hasilCek])
+  useEffect(() => {
+    if (!cetakSetelahTab || tab !== 'berkas') return
+    setCetakSetelahTab(false)
+    window.requestAnimationFrame(() => window.print())
+  }, [cetakSetelahTab, tab])
   const cekLangsung = (e) => {
     e.preventDefault()
     if (nik.length !== 16) return setGalatCek('NIK harus 16 digit.')
@@ -87,6 +134,10 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
   const lr = useMemo(() => labaRugi(lap), [lap])
   const pk = useMemo(() => posisiKeuangan(p, lap), [p, lap])
   const c5 = useMemo(() => limaC({ p, lap, lr, pk, slik }), [p, lap, lr, pk, slik])
+  const validasiPinjaman = {
+    plafon: p.plafon !== '' && (!Number.isFinite(Number(p.plafon)) || Number(p.plafon) <= 0) ? 'Masukkan jumlah pinjaman lebih dari Rp0.' : '',
+    bunga: p.bunga !== '' && (!Number.isFinite(Number(p.bunga)) || Number(p.bunga) < 0 || Number(p.bunga) > 100) ? 'Bunga harus di antara 0% dan 100% per tahun.' : '',
+  }
   const slikInfo = {
     kol: slik,
     sumber: caraSlik === 'langsung' ? 'cek langsung lewat bank mitra (simulasi)' : `iDeb diunggah pemilik (${ideb || '-'})`,
@@ -94,11 +145,68 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
   }
 
   const ubahKategori = (id, kategori) =>
-    setData({ ...data, transaksi: data.transaksi.map((t) => (t.id === id ? { ...t, kategori } : t)) })
+    setData({ ...data, transaksi: data.transaksi.map((t) => (t.id === id ? { ...t, kategori, yakin: true, diubah: true } : t)) })
 
-  const jumlahHalaman = Math.ceil(data.transaksi.length / PER_HALAMAN)
-  const tampil = data.transaksi.slice(halaman * PER_HALAMAN, (halaman + 1) * PER_HALAMAN)
+  const perluDicek = data.transaksi.filter((t) => t.yakin === false).length
+  const sudahDiubah = data.transaksi.filter((t) => t.diubah).length
+  const kueri = cari.trim().toLowerCase()
+  const terfilter = data.transaksi.filter((t) => {
+    if (saring === 'perlu' && t.yakin !== false) return false
+    if (saring === 'diubah' && !t.diubah) return false
+    if (kueri && !(t.keterangan || '').toLowerCase().includes(kueri)) return false
+    return true
+  })
+  const jumlahHalaman = Math.max(1, Math.ceil(terfilter.length / PER_HALAMAN))
+  const halamanAman = Math.min(halaman, jumlahHalaman - 1)
+  const tampil = terfilter.slice(halamanAman * PER_HALAMAN, (halamanAman + 1) * PER_HALAMAN)
+  const semuaHalaman = tampil.length > 0 && tampil.every((t) => pilih.has(t.id))
+  const terpilih = data.transaksi.filter((t) => pilih.has(t.id))
+  const arahTerpilih = new Set(terpilih.map((t) => t.arah))
+  const campurArah = arahTerpilih.size > 1
+  const opsiMassal = campurArah ? [] : pilihanKategori(arahTerpilih.values().next().value || 'keluar')
+
+  useEffect(() => {
+    setHalaman(0)
+  }, [cari, saring])
+  useEffect(() => {
+    if (halaman > jumlahHalaman - 1) setHalaman(jumlahHalaman - 1)
+  }, [halaman, jumlahHalaman])
+
+  const togglePilih = (id) =>
+    setPilih((lama) => {
+      const baru = new Set(lama)
+      if (baru.has(id)) baru.delete(id)
+      else baru.add(id)
+      return baru
+    })
+
+  const toggleHalaman = () =>
+    setPilih((lama) => {
+      const baru = new Set(lama)
+      if (semuaHalaman) tampil.forEach((t) => baru.delete(t.id))
+      else tampil.forEach((t) => baru.add(t.id))
+      return baru
+    })
+
+  const terapkanMassal = () => {
+    if (!kategoriMassal || campurArah || !terpilih.length) return
+    const id = new Set(terpilih.map((t) => t.id))
+    setData({
+      ...data,
+      transaksi: data.transaksi.map((t) => (id.has(t.id) ? { ...t, kategori: kategoriMassal, yakin: true, diubah: true } : t)),
+    })
+    setPilih(new Set())
+    setKategoriMassal('')
+  }
+
+  const unduh = () => {
+    if (perluDicek > 0) setKonfirmasiCetak(true)
+    else { setTab('berkas'); setCetakSetelahTab(true) }
+  }
+
   const kelasStatus = skor.total >= 75 ? 'siap' : skor.total >= 50 ? 'hampir' : 'belum'
+  const kelasTampil = coba && kelasStatus === 'siap' ? 'hampir' : kelasStatus
+  const labelStatus = coba ? 'Skor sementara' : skor.status
 
   return (
     <main className="wadah hasil">
@@ -113,23 +221,25 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
           </p>
         </div>
         <div className="baris-tombol tanpa-cetak">
-          <button className="tombol tombol-biru" onClick={() => window.print()}>Unduh berkas PDF</button>
-          <button className="tombol tombol-garis" onClick={() => (kuotaHabis ? kePro() : setData(null))}>{kuotaHabis ? 'Pindah ke Pro untuk berkas lain' : 'Unggah file lain'}</button>
+          <button className="tombol tombol-biru" onClick={unduh}>Cetak / Simpan PDF</button>
+          <button className="tombol tombol-garis" onClick={() => (kuotaHabis ? kePro() : setKonfirmasi(true))}>{kuotaHabis ? 'Pindah ke Pro untuk berkas lain' : 'Unggah file lain'}</button>
         </div>
       </div>
 
-      <div className="tab-utama tanpa-cetak" role="tablist">
-        <button role="tab" aria-selected={tab === 'analisis'} className={tab === 'analisis' ? 'aktif' : ''} onClick={() => setTab('analisis')}>Analisis dan data</button>
-        <button role="tab" aria-selected={tab === 'berkas'} className={tab === 'berkas' ? 'aktif' : ''} onClick={() => { setTab('berkas'); window.scrollTo(0, 0) }}>Berkas untuk bank</button>
+      <div className="tab-utama tanpa-cetak" role="tablist" aria-label="Bagian hasil">
+        <button id="tab-analisis" role="tab" aria-controls="panel-analisis" tabIndex={tab === 'analisis' ? 0 : -1} aria-selected={tab === 'analisis'} className={tab === 'analisis' ? 'aktif' : ''} onClick={() => setTab('analisis')}>Analisis dan data</button>
+        <button id="tab-berkas" role="tab" aria-controls="panel-berkas" tabIndex={tab === 'berkas' ? 0 : -1} aria-selected={tab === 'berkas'} className={tab === 'berkas' ? 'aktif' : ''} onClick={() => { setTab('berkas'); window.scrollTo(0, 0) }}>Berkas untuk bank</button>
       </div>
 
-      <div className={'pratinjau' + (tab === 'berkas' ? ' tampil' : '')}>
+      <div id="panel-berkas" role="tabpanel" aria-labelledby="tab-berkas" hidden={tab !== 'berkas'} className={'pratinjau' + (tab === 'berkas' ? ' tampil' : '')}>
         {tab === 'berkas' && kurang.length > 0 && <p className="galat tanpa-cetak" role="alert">Data wajib belum lengkap: {kurang.join(', ')}. Lengkapi dulu di tab "Analisis dan data" supaya berkas siap dibawa ke bank.</p>}
-        {tab === 'berkas' && <p className="pratinjau-info tanpa-cetak">Ini tampilan berkas yang akan diunduh. Ukuran A4, 8 halaman. Klik "Unduh berkas PDF" lalu pilih "Simpan sebagai PDF". Kalau warnanya hilang, centang "Grafik latar belakang" di pengaturan cetak.</p>}
-        <Berkas p={p} lap={lap} lr={lr} pk={pk} c5={c5} skor={skor} slik={slikInfo} dokumen={dokumen} sumber={data.nama} coba={coba} />
+        {tab === 'berkas' && <p className="pratinjau-info tanpa-cetak">Pratinjau berkas A4, 8 halaman. Pilih “Cetak / Simpan PDF”, lalu pilih “Simpan sebagai PDF”.</p>}
+        <PratinjauBerkas>
+          <Berkas p={p} lap={lap} lr={lr} pk={pk} c5={c5} skor={skor} slik={slikInfo} dokumen={dokumen} sumber={data.nama} coba={coba} perluDicek={perluDicek} />
+        </PratinjauBerkas>
       </div>
 
-      <div className={'analisis tanpa-cetak' + (tab === 'analisis' ? '' : ' sembunyi')}>
+      <div id="panel-analisis" role="tabpanel" aria-labelledby="tab-analisis" hidden={tab !== 'analisis'} className={'analisis tanpa-cetak' + (tab === 'analisis' ? '' : ' sembunyi')}>
       <section className="ringkas">
         <div className="kotak"><span>Pendapatan usaha</span><b>{rupiah(lap.totalPendapatan)}</b></div>
         <div className="kotak"><span>Beban usaha</span><b>{rupiah(lap.totalBeban)}</b></div>
@@ -140,7 +250,13 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
       <section className="panel skor-panel">
         <div className="skor-kiri">
           <Meter nilai={skor.total} />
-          <span className={'lencana lencana-' + kelasStatus}>{skor.status}</span>
+          <span className={'lencana lencana-' + kelasTampil}>{labelStatus}</span>
+          {coba && (
+            <p className="catatan catatan-trial">
+              Mode coba: skor dihitung dari {lap.bulan.length} bulan terakhir.
+              {skorPenuh.total !== skor.total && ` Dengan seluruh ${lapPenuh.bulan.length} bulan data, skor kamu ${skorPenuh.total}.`}
+            </p>
+          )}
           <p className="catatan">Skor ini perkiraan dari aturan sederhana versi prototype. Bukan skor kredit resmi bank, OJK, atau SLIK.</p>
         </div>
         <div className="skor-kanan">
@@ -164,11 +280,12 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
 
       <section className="panel" id="slik">
         <h2>Riwayat kredit (BI Checking / SLIK OJK)</h2>
-        <div className="tab-slik tanpa-cetak" role="tablist">
-          <button role="tab" aria-selected={caraSlik === 'langsung'} className={caraSlik === 'langsung' ? 'aktif' : ''} onClick={() => setCaraSlik('langsung')}>Cek langsung</button>
-          <button role="tab" aria-selected={caraSlik === 'ideb'} className={caraSlik === 'ideb' ? 'aktif' : ''} onClick={() => setCaraSlik('ideb')}>Unggah iDeb sendiri</button>
+        <div className="tab-slik tanpa-cetak" role="tablist" aria-label="Cara melihat riwayat kredit">
+          <button id="tab-slik-langsung" role="tab" aria-controls="panel-slik-langsung" tabIndex={caraSlik === 'langsung' ? 0 : -1} aria-selected={caraSlik === 'langsung'} className={caraSlik === 'langsung' ? 'aktif' : ''} onClick={() => setCaraSlik('langsung')}>Cek langsung</button>
+          <button id="tab-slik-ideb" role="tab" aria-controls="panel-slik-ideb" tabIndex={caraSlik === 'ideb' ? 0 : -1} aria-selected={caraSlik === 'ideb'} className={caraSlik === 'ideb' ? 'aktif' : ''} onClick={() => setCaraSlik('ideb')}>Unggah iDeb sendiri</button>
         </div>
 
+        <div id="panel-slik-langsung" role="tabpanel" aria-labelledby="tab-slik-langsung" hidden={caraSlik !== 'langsung'}>
         {caraSlik === 'langsung' && (
           hasilCek ? (
             <div className="hasil-cek">
@@ -199,7 +316,9 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
             </form>
           )
         )}
+        </div>
 
+        <div id="panel-slik-ideb" role="tabpanel" aria-labelledby="tab-slik-ideb" hidden={caraSlik !== 'ideb'}>
         {caraSlik === 'ideb' && (
           <>
             <p className="redup">Bisa juga minta iDeb sendiri secara gratis di <a href="https://idebku.ojk.go.id" target="_blank" rel="noreferrer">idebku.ojk.go.id</a>. Hasilnya dikirim ke email paling lambat 1 hari kerja. Setelah itu unggah file iDeb di sini.</p>
@@ -221,6 +340,9 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
             {ideb && <p className="catatan">File: {ideb}. Untuk versi prototype, status pembayaran dipilih manual sesuai isi iDeb.</p>}
           </>
         )}
+        </div>
+
+        <details className="glosarium"><summary>Glosarium SLIK</summary><p><b>SLIK</b> adalah Sistem Layanan Informasi Keuangan OJK. <b>iDeb</b> adalah Informasi Debitur yang dapat diminta pemilik data melalui iDebKu. <b>Kol 1–5</b> menunjukkan kualitas pembayaran, dari lancar sampai macet. Data prototype ini tidak terhubung langsung ke SLIK.</p></details>
         <p className="catatan">Prototype: hasil cek langsung masih simulasi, belum tersambung ke sistem bank.</p>
       </section>
 
@@ -240,15 +362,14 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
         <div className="rek-daftar">
           {lembaga.map((l) => (
             <div className={'rek-kartu rek-' + l.peringkat} key={l.id}>
-              <button className="rek-atas" onClick={() => setBuka(buka === l.id ? null : l.id)} aria-expanded={buka === l.id}>
+              <button className="rek-atas" onClick={() => setBuka(buka === l.id ? null : l.id)} aria-expanded={buka === l.id} aria-controls={`detail-${l.id}`}>
                 <div className="rek-nama"><b>{l.nama}</b><span>{l.produk}</span></div>
                 <div className="rek-angka"><span>Skor</span><b>{l.skorL}</b></div>
                 <div className="rek-angka"><span>Plafon</span><b>s.d. Rp{l.plafon} jt</b></div>
                 <div className="rek-angka"><span>Bunga</span><b>{l.bunga}%/thn</b></div>
                 <span className="rek-status">{l.status}</span>
               </button>
-              {(buka === l.id) && (
-                <div className="rek-detail">
+              <div className="rek-detail" id={`detail-${l.id}`} hidden={buka !== l.id}>
                   <p><b>Cara lembaga ini menilai:</b> paling mementingkan {l.utama.join(' dan ')}.</p>
                   <ul>
                     {l.syarat.map((s) => (
@@ -259,8 +380,7 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
                     ))}
                   </ul>
                   {l.catatan && <p className="redup">{l.catatan}</p>}
-                </div>
-              )}
+              </div>
             </div>
           ))}
         </div>
@@ -283,15 +403,15 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
           </fieldset>
           <fieldset>
             <legend>Rencana pinjaman</legend>
-            <label>Jumlah pinjaman (Rp)<input inputMode="numeric" value={p.plafon} onChange={ubahP('plafon')} /><Oto k="plafon" /></label>
+            <label>Jumlah pinjaman (Rp)<input {...uang('plafon')} aria-invalid={!!validasiPinjaman.plafon} aria-describedby={validasiPinjaman.plafon ? 'galat-plafon' : undefined} /><Oto k="plafon" />{validasiPinjaman.plafon && <small id="galat-plafon" className="galat-input">{validasiPinjaman.plafon}</small>}</label>
             <label>Tenor (bulan)<select value={p.tenor} onChange={ubahP('tenor')}>{[12, 18, 24, 36, 48, 60].map((t) => <option key={t} value={t}>{t} bulan</option>)}</select></label>
-            <label>Bunga perkiraan (% per tahun)<input inputMode="decimal" value={p.bunga} onChange={ubahP('bunga')} /></label>
+            <label>Bunga perkiraan (% per tahun)<input inputMode="decimal" type="number" min="0" max="100" step="0.1" value={p.bunga} onChange={ubahP('bunga')} aria-invalid={!!validasiPinjaman.bunga} aria-describedby={validasiPinjaman.bunga ? 'galat-bunga' : undefined} />{validasiPinjaman.bunga && <small id="galat-bunga" className="galat-input">{validasiPinjaman.bunga}</small>}</label>
             <label className="penuh">Tujuan pinjaman<input value={p.tujuan} onChange={ubahP('tujuan')} /></label>
           </fieldset>
           <fieldset>
             <legend>Data penting{p.jenis ? ` untuk ${p.jenis.split(' (')[0].toLowerCase()}` : ''} (Rp)</legend>
-            <label><span>Sisa pinjaman berjalan<span className="wajib">wajib</span></span><input inputMode="numeric" value={p.utangBank} onChange={ubahP('utangBank')} className={p.utangBank === '' ? 'kosong' : ''} /><Oto k="utangBank" /></label>
-            <label><span>Saldo awal rekening</span><input inputMode="numeric" value={p.saldoAwal} onChange={ubahP('saldoAwal')} /><Oto k="saldoAwal" /></label>
+            <label><span>Sisa pinjaman berjalan<span className="wajib">wajib</span></span><input {...uang('utangBank')} className={p.utangBank === '' ? 'kosong' : ''} /><Oto k="utangBank" /></label>
+            <label><span>Saldo awal rekening</span><input {...uang('saldoAwal')} /><Oto k="saldoAwal" /></label>
             {Object.entries(wajibAset).map(([k, label]) => kolomAset(k, label, true))}
             {!p.jenis && <p className="redup penuh">Pilih bidang usaha dulu. Kolom yang wajib akan menyesuaikan.</p>}
           </fieldset>
@@ -340,7 +460,8 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
 
         <section className="panel">
           <h2>Arus kas per bulan</h2>
-          <GrafikBulan bulan={lap.bulan} />
+          <Batang data={lap.bulan} tinggi={180} label="Grafik kas masuk dan kas keluar per bulan"
+            seri={[{ kunci: 'kasMasuk', nama: 'Masuk', warna: '#1a56db' }, { kunci: 'kasKeluar', nama: 'Keluar', warna: '#9db4dc' }]} />
           <div className="legenda"><span><i className="b-masuk" />Kas masuk</span><span><i className="b-keluar" />Kas keluar</span></div>
           <div className="gulir">
             <table className="tabel">
@@ -359,12 +480,56 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
       <section className="panel tanpa-cetak">
         <h2>Transaksi</h2>
         <p className="redup">Kategori ditebak otomatis dari keterangan. Kalau ada yang salah, ganti di sini dan laporan langsung menyesuaikan.</p>
+        {coba && data.transaksiPenuh.length > data.transaksi.length && (
+          <p className="catatan-kat info">Mode coba: hanya 3 bulan terakhir yang ditampilkan ({data.transaksi.length.toLocaleString('id-ID')} dari {data.transaksiPenuh.length.toLocaleString('id-ID')} transaksi).</p>
+        )}
+
+        <div className="alat-tabel">
+          <label className="cari">Cari keterangan<input type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="mis. tarik tunai" /></label>
+          <label>Filter<select value={saring} onChange={(e) => setSaring(e.target.value)}>
+            <option value="semua">Semua ({data.transaksi.length})</option>
+            <option value="perlu">Perlu dicek ({perluDicek})</option>
+            <option value="diubah">Sudah diubah ({sudahDiubah})</option>
+          </select></label>
+          <span className="redup alat-info">{terfilter.length} tampil</span>
+        </div>
+
+        {perluDicek > 0 && (
+          <p className="catatan-kat">Ada {perluDicek} transaksi yang kategorinya belum yakin. Buka filter "Perlu dicek" untuk memeriksanya.</p>
+        )}
+
+        {pilih.size > 0 && (
+          <div className="alat-massal">
+            <b>{pilih.size} dipilih</b>
+            {campurArah ? (
+              <span className="redup">Pilih baris dengan jenis masuk/keluar yang sama.</span>
+            ) : (
+              <>
+                <select value={kategoriMassal} onChange={(e) => setKategoriMassal(e.target.value)} aria-label="Kategori untuk transaksi terpilih">
+                  <option value="">Pilih kategori</option>
+                  {opsiMassal.map((k) => <option key={k}>{k}</option>)}
+                </select>
+                <button className="tombol tombol-biru kecil" disabled={!kategoriMassal} onClick={terapkanMassal}>Terapkan</button>
+              </>
+            )}
+            <button className="tombol tombol-garis kecil" onClick={() => setPilih(new Set())}>Batal</button>
+          </div>
+        )}
+
+        <p className="redup geser-hint">Geser tabel ke samping untuk melihat nominal, kategori, dan status.</p>
+
         <div className="gulir">
-          <table className="tabel">
-            <thead><tr><th>Tanggal</th><th>Keterangan</th><th className="kanan">Nominal</th><th>Kategori</th></tr></thead>
+          <table className="tabel tabel-transaksi">
+            <thead>
+              <tr>
+                <th className="pilih-kolom"><input type="checkbox" aria-label="Pilih semua di halaman ini" checked={semuaHalaman} onChange={toggleHalaman} /></th>
+                <th>Tanggal</th><th>Keterangan</th><th className="kanan">Nominal</th><th>Kategori</th><th>Status</th>
+              </tr>
+            </thead>
             <tbody>
               {tampil.map((t) => (
                 <tr key={t.id}>
+                  <td><input type="checkbox" aria-label={`Pilih transaksi ${t.keterangan}`} checked={pilih.has(t.id)} onChange={() => togglePilih(t.id)} /></td>
                   <td>{tanggalPendek(t.tanggal)}</td>
                   <td>{t.keterangan || '-'}</td>
                   <td className={'kanan ' + t.arah}>{t.arah === 'masuk' ? '+' : '-'} {rupiah(t.nominal)}</td>
@@ -373,20 +538,48 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
                       {pilihanKategori(t.arah).map((k) => <option key={k}>{k}</option>)}
                     </select>
                   </td>
+                  <td><span className={'status-kat ' + (t.yakin === false ? 'perlu' : 'ok')}>{t.yakin === false ? 'Perlu dicek' : t.diubah ? 'Diubah' : 'Otomatis'}</span></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        {tampil.length === 0 && <p className="redup">Tidak ada transaksi yang cocok.</p>}
         {jumlahHalaman > 1 && (
           <div className="halaman">
-            <button className="tombol tombol-garis kecil" disabled={halaman === 0} onClick={() => setHalaman(halaman - 1)}>Sebelumnya</button>
-            <span>Halaman {halaman + 1} dari {jumlahHalaman}</span>
-            <button className="tombol tombol-garis kecil" disabled={halaman >= jumlahHalaman - 1} onClick={() => setHalaman(halaman + 1)}>Berikutnya</button>
+            <button className="tombol tombol-garis kecil" disabled={halamanAman === 0} onClick={() => setHalaman(halamanAman - 1)}>Sebelumnya</button>
+            <span>Halaman {halamanAman + 1} dari {jumlahHalaman}</span>
+            <button className="tombol tombol-garis kecil" disabled={halamanAman >= jumlahHalaman - 1} onClick={() => setHalaman(halamanAman + 1)}>Berikutnya</button>
           </div>
         )}
       </section>
       </div>
+
+      {konfirmasi && (
+        <div className="modal-latar tanpa-cetak" role="dialog" aria-modal="true" aria-labelledby="judul-konfirmasi">
+          <div className="modal">
+            <h2 id="judul-konfirmasi">Unggah file lain?</h2>
+            <p>Hasil analisis, data pelengkap, dan kategori yang sudah diubah akan dihapus. Draf yang tersimpan juga ikut dihapus.</p>
+            <div className="baris-tombol">
+              <button className="tombol tombol-garis" onClick={() => setKonfirmasi(false)}>Batal</button>
+              <button className="tombol tombol-biru" onClick={() => { setKonfirmasi(false); setData(null) }}>Ya, unggah file baru</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {konfirmasiCetak && (
+        <div className="modal-latar tanpa-cetak" role="dialog" aria-modal="true" aria-labelledby="judul-cetak">
+          <div className="modal">
+            <h2 id="judul-cetak">Masih ada {perluDicek} transaksi perlu dicek</h2>
+            <p>Kategori transaksi itu masih tebakan otomatis. Berkas tetap bisa diunduh, tetapi hasilnya bisa kurang tepat. Sebaiknya periksa dulu lewat filter "Perlu dicek".</p>
+            <div className="baris-tombol">
+              <button className="tombol tombol-garis" onClick={() => { setKonfirmasiCetak(false); setCari(''); setSaring('perlu') }}>Periksa dulu</button>
+              <button className="tombol tombol-biru" onClick={() => { setKonfirmasiCetak(false); setTab('berkas'); setCetakSetelahTab(true) }}>Tetap unduh</button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   )
 }

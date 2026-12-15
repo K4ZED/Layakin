@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { bacaCsv, bacaAngka, bacaTanggal } from '../src/lib/parse.js'
-import { tebakKategori } from '../src/lib/kategori.js'
+import { tebakKategori, tebakKategoriDetail } from '../src/lib/kategori.js'
 import { susunLaporan } from '../src/lib/laporan.js'
 import { hitungSkor } from '../src/lib/skor.js'
 
@@ -51,6 +51,9 @@ const d = olah('Date,Description,Amount\n01/10/2026,TRSF E-BANKING,"1,500,000.00
 assert.equal(d.t.find((x) => x.arah === 'keluar').nominal, 1500000)
 
 assert.throws(() => bacaCsv('a,b\n1,2\n'))
+assert.equal(tebakKategoriDetail({ arah: 'keluar', keterangan: 'Belanja bahan' }).yakin, true)
+assert.equal(tebakKategoriDetail({ arah: 'keluar', keterangan: 'Sesuatu yang tidak dikenal' }).yakin, false)
+assert.equal(tebakKategoriDetail({ arah: 'keluar', keterangan: 'Sesuatu yang tidak dikenal' }).nama, 'Pengeluaran lain')
 console.log('semua tes lolos')
 
 // 5. penilaian per lembaga dan pengurutan
@@ -65,3 +68,9 @@ const urut = [...nilaiLembaga(a.skor, a.lap, 1)].sort(URUTAN.bunga.fn)
 assert.equal(urut[0].id, 'bumn-kur')
 console.log(nilaiLembaga(a.skor, a.lap, 1).map((l) => `${l.nama} ${l.skorL} ${l.status}`).join(' | '))
 console.log('tes lembaga lolos')
+
+// 6. skor mode coba menjelaskan pemotongan riwayat
+const skorCoba = hitungSkor(a.lap, { coba: true })
+assert.match(skorCoba.komponen[0].catatan, /mode coba/i)
+assert.match(hitungSkor(a.lap).komponen[0].catatan, /nilai penuh mulai 6 bulan/i)
+console.log('tes mode coba lolos')

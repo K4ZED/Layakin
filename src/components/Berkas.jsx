@@ -28,7 +28,7 @@ function Lembar({ no, warna, judul, sub, p, children }) {
 
 const Baris = ({ a, b, kelas = '' }) => <tr className={kelas}><td>{a}</td><td className="kanan">{b}</td></tr>
 
-export default function Berkas({ p, lap, lr, pk, c5, skor, slik, dokumen, sumber, coba }) {
+export default function Berkas({ p, lap, lr, pk, c5, skor, slik, dokumen, sumber, coba, perluDicek = 0 }) {
   const periode = `${tanggalPendek(lap.awal)} s.d. ${tanggalPendek(lap.akhir)}`
   const dibuat = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
   const bulanAkhir = labelBulan(lap.bulan[lap.bulan.length - 1].bulan)
@@ -68,7 +68,7 @@ export default function Berkas({ p, lap, lr, pk, c5, skor, slik, dokumen, sumber
             <li>Kelengkapan dokumen dan pernyataan</li>
           </ol>
         </div>
-        <p className="sampul-kaki">Format laporan keuangan mengikuti SAK EMKM (posisi keuangan, laba rugi, catatan), ditambah laporan arus kas.</p>
+        <div className="sampul-kaki"><p>Format laporan keuangan mengikuti SAK EMKM (posisi keuangan, laba rugi, catatan), ditambah laporan arus kas.</p><span>Halaman 1 dari {JUMLAH}</span></div>
       </section>
 
       <Lembar no={2} warna="#1a56db" judul="Profil usaha dan ringkasan 5C" sub="Gambaran singkat usaha dan lima hal yang biasa dinilai bank." p={p}>
@@ -214,10 +214,11 @@ export default function Berkas({ p, lap, lr, pk, c5, skor, slik, dokumen, sumber
           </div>
           <div className="kotak-b">
             <p className="kecil-label">Skor kesiapan kredit Layakin</p>
-            <b className="angka-sedang">{skor.total} / 100 · {skor.status}</b>
+            <b className="angka-sedang">{skor.total} / 100 · {coba ? 'Skor sementara' : skor.status}</b>
             <p>Dari panjang riwayat, kestabilan pendapatan, margin, keaktifan transaksi, dan arus kas.</p>
           </div>
         </div>
+        {coba && <p className="catatan-b">Mode coba: skor dihitung dari 3 bulan terakhir, bukan seluruh riwayat yang diunggah.</p>}
         <p className="catatan-b">Hasil cek SLIK langsung masih simulasi. Angsuran dihitung dengan bunga dan tenor yang diisi pemohon.</p>
       </Lembar>
 
@@ -230,7 +231,7 @@ export default function Berkas({ p, lap, lr, pk, c5, skor, slik, dokumen, sumber
           <li><b>Transaksi pribadi.</b> Tarik tunai dan kiriman pribadi sebesar {rupiah(kas.prive)} dicatat sebagai pengambilan pribadi pemilik, tidak masuk beban usaha. Pembelian peralatan {rupiah(kas.investasi)} dicatat sebagai aset tetap.</li>
           <li><b>Aset dan utang.</b> Kas tunai, piutang, persediaan, aset tetap, dan utang diisi oleh pemilik berdasarkan perkiraan per akhir periode. Pos yang tidak diisi dicatat nol. Saldo rekening dihitung dari saldo awal ditambah kenaikan kas bersih.</li>
           <li><b>Pajak.</b> {lr.omzetSetahun <= 500000000 ? `Perkiraan omzet setahun ${rupiah(lr.omzetSetahun)}, masih di bawah Rp500 juta, sehingga wajib pajak orang pribadi tidak terutang PPh final (PP 20/2026).` : `Perkiraan omzet setahun ${rupiah(lr.omzetSetahun)}. PPh final 0,5% dihitung dari bagian omzet di atas Rp500 juta.`}</li>
-          <li><b>Kategori transaksi.</b> Kategori ditentukan otomatis dari keterangan transaksi dan sudah diperiksa oleh pemilik sebelum berkas dibuat.</li>
+          <li><b>Kategori transaksi.</b> Kategori ditentukan otomatis dari keterangan transaksi. {perluDicek > 0 ? `Masih ada ${perluDicek} transaksi yang ditandai perlu dicek pemilik.` : 'Tidak ada transaksi yang ditampilkan yang ditandai perlu dicek.'}</li>
         </ol>
       </Lembar>
 
