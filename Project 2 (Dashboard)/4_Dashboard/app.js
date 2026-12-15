@@ -552,6 +552,10 @@ function renderSummary(rows) {
   const circles = n
     ? segments.filter((s) => s.val > 0).map((s) => {
       const frac = s.val / n;
+      if (frac >= 0.9999) {
+        offset += s.val;
+        return `<circle class="donut-seg" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="26" tabindex="0" data-tip-title="${esc(s.label)}" data-tip-main="${fmtPct(frac)} · ${s.val} dari ${n} pelanggan" data-tip-sub="${esc(s.desc)}"></circle>`;
+      }
       const start = -90 + (offset / n) * 360;
       const end = start + frac * 360;
       offset += s.val;
