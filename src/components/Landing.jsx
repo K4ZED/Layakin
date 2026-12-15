@@ -252,7 +252,7 @@ export default function Landing() {
                     </li>
                   )}
                 </ul>
-                {!KONTAK.alamat && !KONTAK.email && !KONTAK.instagram && <p className="kontak-status">Kontak tim akan ditampilkan di sini.</p>}
+                {KONTAK.contoh && <p className="kontak-status">Email dan telepon di atas contoh untuk versi prototype. Kontak resmi tim akan menggantikannya.</p>}
               </div>
             </div>
           </div>

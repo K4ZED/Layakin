@@ -44,7 +44,7 @@ Perintah lain:
 - Tombol Cek pertama gratis / Cek Layak di aplikasi adalah simulasi pembayaran, belum ada penagihan nyata. Cek pertama gratis: seluruh periode dibaca, skor dan laba rugi terbuka, pratinjau berkas 2 dari 8 halaman (bertanda DRAF). Rekomendasi lembaga, daftar transaksi, berkas lengkap, dan cetak PDF terkunci sampai Cek Layak (Rp25.000 per cek, harga uji).
 - Harga kemitraan tidak dipajang. Tombol mitra membuka email ke `VITE_EMAIL_TIM` dengan subjek dan daftar pertanyaan yang sudah terisi. Salin `.env.example` jadi `.env` lalu isi alamatnya.
 - Angka di kartu hero landing page hanya ilustrasi.
-- Email kontak di landing diisi melalui variabel lingkungan `VITE_EMAIL_TIM` saat situs disiapkan.
+- Kontak di landing diisi lewat `VITE_EMAIL_TIM`, `VITE_TELEPON`, `VITE_ALAMAT`, dan `VITE_INSTAGRAM`. `.env` tidak ikut ke repo, jadi di hosting isi lewat Environment Variables lalu deploy ulang. Kalau email dan telepon sama-sama kosong, situs memakai kontak contoh (`halo@layakin.example`) dengan catatan "contoh".
 - Bagian Privasi menjelaskan penyimpanan draf lokal browser dan batas simulasi prototype.
 
 ## Berkas untuk bank
