@@ -1,0 +1,100 @@
+user_id,nama,role,kategori_bisnis,provinsi,tahun_berdiri,tanggal_pembuatan,bulan_daftar,kuartal_daftar,umur_bisnis,pernah_trial,n_langganan,n_gagal_bayar,total_pendapatan,paket_terakhir,metode_terakhir,berakhir_terakhir,n_upload,skor_rata,churn,status,jenis_churn,berisiko,risiko
+USR0001,Lamda Falo,umkm,Ritel,Jawa Barat,2025.0,2026-10-07,2026-10,Q4,1.0,1,2,0,49000,Premium UMKM,QRIS,2027-01-07,4,56.8,0,Aktif,-,0,-
+USR0002,Nuran Suad,umkm,Fashion,Banten,2026.0,2026-01-04,2026-01,Q1,0.0,1,1,0,0,Trial 14 Hari,QRIS,2026-01-18,1,65.0,1,Churn,Trial tidak lanjut,0,-
+USR0003,Riky Indra,mitra,Mitra (tanpa profil),Tidak diketahui,,2026-01-23,2026-01,Q1,,1,3,0,3000000,Premium Mitra,QRIS,2026-04-07,47,64.5,1,Churn,Berbayar berhenti,0,-
+USR0004,Rudy Zawan,umkm,Agribisnis,DKI Jakarta,2026.0,2026-07-05,2026-07,Q3,0.0,1,2,0,49000,Premium UMKM,Virtual Account,2026-12-15,10,65.0,0,Aktif,-,1,Sedang
+USR0005,Beela Miana,umkm,Ritel,DI Yogyakarta,2026.0,2026-11-28,2026-11,Q4,0.0,1,2,0,49000,Premium UMKM,QRIS,2027-01-11,3,72.7,0,Aktif,-,0,-
+USR0006,Seni Noda,umkm,Ritel,Kalimantan Timur,2026.0,2026-01-29,2026-01,Q1,0.0,1,5,1,196000,Premium UMKM,Transfer Bank,2026-12-23,10,68.5,0,Aktif,-,1,Tinggi
+USR0007,Gilo Edi,umkm,Agribisnis,Sumatera Utara,2026.0,2026-10-15,2026-10,Q4,0.0,1,2,0,49000,Premium UMKM,Virtual Account,2027-01-08,3,62.3,0,Aktif,-,0,-
+USR0008,Dito Akdan,umkm,Agribisnis,DKI Jakarta,2025.0,2026-08-05,2026-08,Q3,1.0,1,2,0,49000,Premium UMKM,Virtual Account,2027-01-09,5,69.4,0,Aktif,-,0,-
+USR0009,Sumardi Feul,umkm,Ritel,Sulawesi Utara,2025.0,2026-08-21,2026-08,Q3,1.0,1,2,0,49000,Premium UMKM,QRIS,2026-12-25,3,57.0,0,Aktif,-,1,Tinggi
+USR0010,Priyo Buni,umkm,Kecantikan&Perawatan,Jawa Barat,2026.0,2026-10-04,2026-10,Q4,0.0,1,2,0,49000,Premium UMKM,Transfer Bank,2026-12-21,10,63.2,0,Aktif,-,1,Sedang
+USR0011,Abita Miva,mitra,Mitra (tanpa profil),Tidak diketahui,,2026-06-07,2026-06,Q2,,0,1,0,1500000,Premium Mitra,Virtual Account,2026-12-21,6,81.2,0,Aktif,-,1,Sedang
+USR0012,Galih Prabowo,umkm,Pendidikan,Jawa Barat,2025.0,2026-02-05,2026-02,Q1,1.0,1,2,0,49000,Premium UMKM,Transfer Bank,2026-07-08,5,53.2,1,Churn,Berbayar berhenti,0,-
+USR0013,Lyura Ryara,mitra,Mitra (tanpa profil),Tidak diketahui,,2026-04-13,2026-04,Q2,,0,6,3,9000000,Premium Mitra,Transfer Bank,2026-12-05,55,62.3,1,Churn,Berbayar berhenti,0,-
+USR0014,Amara Faara,mitra,Mitra (tanpa profil),Tidak diketahui,,2026-05-07,2026-05,Q2,,1,8,2,10500000,Premium Mitra,QRIS,2026-12-17,91,65.3,0,Aktif,-,1,Tinggi
+USR0015,Lulu Qupa,umkm,Ritel,Banten,2026.0,2026-11-20,2026-11,Q4,0.0,1,2,0,49000,Premium UMKM,Virtual Account,2027-01-03,4,62.2,0,Aktif,-,0,-
+USR0016,Nazar Pasha,umkm,Ritel,DKI Jakarta,2025.0,2026-07-28,2026-07,Q3,1.0,1,2,0,49000,Premium UMKM,QRIS,2026-12-28,2,69.5,0,Aktif,-,1,Tinggi
+USR0017,Tarmin Fini,mitra,Mitra (tanpa profil),Tidak diketahui,,2026-04-09,2026-04,Q2,,1,9,1,12000000,Premium Mitra,QRIS,2026-12-19,129,66.0,0,Aktif,-,1,Tinggi
+USR0018,Neha Flita,umkm,Kuliner,DI Yogyakarta,2025.0,2026-02-08,2026-02,Q1,1.0,0,1,0,49000,Premium UMKM,Transfer Bank,2027-01-07,1,74.0,0,Aktif,-,0,-
+USR0019,Zadi Sedan,umkm,Jasa&Layanan,DKI Jakarta,2026.0,2026-04-20,2026-04,Q2,0.0,1,2,0,49000,Premium UMKM,QRIS,2026-07-25,3,44.7,1,Churn,Berbayar berhenti,0,-
+USR0020,Rixa Kisa,umkm,Agribisnis,DKI Jakarta,2025.0,2026-10-12,2026-10,Q4,1.0,1,2,0,49000,Premium UMKM,Virtual Account,2027-01-13,6,66.8,0,Aktif,-,0,-
+USR0021,Veiq Salo,umkm,Ritel,Jawa Barat,2025.0,2026-09-29,2026-09,Q3,1.0,1,2,0,49000,Premium UMKM,Transfer Bank,2026-12-31,3,69.5,0,Aktif,-,0,-
+USR0022,Roka Vina,umkm,Agribisnis,Bali,2026.0,2026-08-03,2026-08,Q3,0.0,1,2,0,49000,Premium UMKM,QRIS,2026-11-24,3,66.3,1,Churn,Berbayar berhenti,0,-
+USR0023,Richard Nitan,umkm,Ritel,Jawa Tengah,2026.0,2026-02-07,2026-02,Q1,0.0,1,4,0,147000,Premium UMKM,Virtual Account,2026-12-18,9,74.0,0,Aktif,-,1,Sedang
+USR0024,Buid Yuam,mitra,Mitra (tanpa profil),Tidak diketahui,,2026-03-22,2026-03,Q1,,1,10,1,13500000,Premium Mitra,Transfer Bank,2026-12-31,123,64.8,0,Aktif,-,0,-
+USR0025,Naena Sifa,mitra,Mitra (tanpa profil),Tidak diketahui,,2026-12-06,2026-12,Q4,,1,1,0,0,Trial 14 Hari,Virtual Account,2026-12-20,11,60.1,0,Aktif,-,1,Tinggi
+USR0026,Ikhsan Anan,umkm,Agribisnis,Lampung,2026.0,2026-05-25,2026-05,Q2,0.0,1,1,0,0,Trial 14 Hari,QRIS,2026-06-08,1,51.0,1,Churn,Trial tidak lanjut,0,-
+USR0027,Sakti Miki,umkm,Pendidikan,Riau,2025.0,2026-11-23,2026-11,Q4,1.0,1,2,0,49000,Premium UMKM,Virtual Account,2027-01-09,3,85.3,0,Aktif,-,0,-
+USR0028,Catur Sunan,umkm,Ritel,Sulawesi Utara,2025.0,2026-10-10,2026-10,Q4,1.0,1,2,0,49000,Premium UMKM,Virtual Account,2026-12-26,6,58.0,0,Aktif,-,1,Sedang
+USR0029,Nyit Cesha,umkm,Pendidikan,Jawa Tengah,2026.0,2026-07-28,2026-07,Q3,0.0,1,1,0,0,Trial 14 Hari,QRIS,2026-08-11,2,89.5,1,Churn,Trial tidak lanjut,0,-
+USR0030,Saia Viit,umkm,Kuliner,Jawa Barat,2026.0,2026-02-25,2026-02,Q1,0.0,1,3,0,98000,Premium UMKM,Virtual Account,2026-12-17,10,66.6,0,Aktif,-,1,Sedang
+USR0031,Arlo Ichsan,umkm,Kecantikan&Perawatan,Kalimantan Barat,2026.0,2026-02-05,2026-02,Q1,0.0,1,1,0,0,Trial 14 Hari,QRIS,2026-02-19,5,56.0,1,Churn,Trial tidak lanjut,0,-
+USR0032,Tito Butan,umkm,Ritel,Jawa Timur,2025.0,2026-05-16,2026-05,Q2,1.0,0,1,0,49000,Premium UMKM,Transfer Bank,2026-06-15,1,59.0,1,Churn,Berbayar berhenti,0,-
+USR0033,Bianca Erina,umkm,Kerajinan,Lampung,2026.0,2026-09-24,2026-09,Q3,0.0,1,3,0,98000,Premium UMKM,Transfer Bank,2026-12-28,5,75.0,0,Aktif,-,1,Sedang
+USR0034,Ulura Faie,mitra,Mitra (tanpa profil),Tidak diketahui,,2026-12-08,2026-12,Q4,,1,1,0,0,Trial 14 Hari,QRIS,2026-12-22,18,62.9,0,Aktif,-,1,Tinggi
+USR0035,Niat Fisy,umkm,Agribisnis,Riau,2025.0,2026-07-14,2026-07,Q3,1.0,1,1,0,0,Trial 14 Hari,Transfer Bank,2026-07-28,4,78.0,1,Churn,Trial tidak lanjut,0,-
+USR0036,Ezti Seit,umkm,Kuliner,DKI Jakarta,2026.0,2026-04-20,2026-04,Q2,0.0,1,1,0,0,Trial 14 Hari,QRIS,2026-05-04,1,53.0,1,Churn,Trial tidak lanjut,0,-
+USR0037,Deno Fendi,umkm,Ritel,Riau,2026.0,2026-03-17,2026-03,Q1,0.0,0,2,0,98000,Premium UMKM,Transfer Bank,2026-12-30,3,68.3,0,Aktif,-,0,-
+USR0038,Nugroho Iyin,mitra,Mitra (tanpa profil),Tidak diketahui,,2026-02-24,2026-02,Q1,,0,1,0,1500000,Premium Mitra,Transfer Bank,2026-12-30,8,60.8,0,Aktif,-,0,-
+USR0039,Miur Rendy,umkm,Kuliner,Jawa Barat,2026.0,2026-03-04,2026-03,Q1,0.0,1,5,3,196000,Premium UMKM,Virtual Account,2027-01-04,11,75.5,0,Aktif,-,0,-
+USR0040,Maia Issha,mitra,Mitra (tanpa profil),Tidak diketahui,,2026-03-23,2026-03,Q1,,1,10,0,13500000,Premium Mitra,Virtual Account,2027-01-01,118,65.4,0,Aktif,-,0,-
+USR0041,Meota Kawati,mitra,Mitra (tanpa profil),Tidak diketahui,,2026-09-24,2026-09,Q3,,1,4,0,4500000,Premium Mitra,Virtual Account,2027-01-06,53,65.7,0,Aktif,-,0,-
+USR0042,Geni Haat,umkm,Kerajinan,Sumatera Selatan,2025.0,2026-06-13,2026-06,Q2,1.0,1,2,0,49000,Premium UMKM,QRIS,2027-01-05,3,55.0,0,Aktif,-,0,-
+USR0043,Aryo Arwan,umkm,Jasa&Layanan,DI Yogyakarta,2026.0,2026-04-16,2026-04,Q2,0.0,1,2,0,49000,Premium UMKM,QRIS,2026-09-30,5,72.4,1,Churn,Berbayar berhenti,0,-
+USR0044,Ilma Ezly,umkm,Kuliner,Jawa Timur,2026.0,2026-01-15,2026-01,Q1,0.0,1,3,0,98000,Premium UMKM,Virtual Account,2026-06-04,3,85.0,1,Churn,Berbayar berhenti,0,-
+USR0045,Okad Bayu,umkm,Ritel,Lampung,2026.0,2026-08-25,2026-08,Q3,0.0,1,3,1,98000,Premium UMKM,Transfer Bank,2026-12-31,8,73.4,0,Aktif,-,0,-
+USR0046,Naera Azla,umkm,Jasa&Layanan,Jawa Barat,2026.0,2026-05-10,2026-05,Q2,0.0,0,1,0,49000,Premium UMKM,Virtual Account,2026-12-21,3,74.3,0,Aktif,-,1,Tinggi
+USR0047,Nizar Affan,umkm,Jasa&Layanan,DI Yogyakarta,2025.0,2026-04-13,2026-04,Q2,1.0,0,1,0,49000,Premium UMKM,Virtual Account,2026-12-18,2,45.0,0,Aktif,-,1,Tinggi
+USR0049,Bima Grit,umkm,Ritel,DKI Jakarta,2026.0,2026-05-05,2026-05,Q2,0.0,0,1,0,49000,Premium UMKM,Virtual Account,2026-12-21,2,68.5,0,Aktif,-,1,Tinggi
+USR0050,Tily Prat,umkm,Ritel,Jawa Barat,2025.0,2026-09-08,2026-09,Q3,1.0,1,3,0,98000,Premium UMKM,Transfer Bank,2027-01-12,7,61.9,0,Aktif,-,0,-
+USR0051,Luti Elsha,umkm,Kuliner,Bali,2026.0,2026-09-05,2026-09,Q3,0.0,0,1,0,49000,Premium UMKM,QRIS,2026-12-30,1,30.0,0,Aktif,-,0,-
+USR0052,Nato Rio,umkm,Ritel,Jawa Timur,2026.0,2026-06-16,2026-06,Q2,0.0,1,2,0,49000,Premium UMKM,QRIS,2026-12-18,2,40.5,0,Aktif,-,1,Tinggi
+USR0053,Nupa Auola,umkm,Fashion,Jawa Barat,2025.0,2026-10-12,2026-10,Q4,1.0,1,2,0,49000,Premium UMKM,Transfer Bank,2026-12-18,2,66.5,0,Aktif,-,1,Tinggi
+USR0054,Wiis Hasan,umkm,Agribisnis,Sumatera Selatan,2026.0,2026-10-11,2026-10,Q4,0.0,1,1,0,0,Trial 14 Hari,QRIS,2026-10-25,3,61.3,1,Churn,Trial tidak lanjut,0,-
+USR0055,Fipa Inaya,umkm,Kecantikan&Perawatan,DI Yogyakarta,2026.0,2026-10-02,2026-10,Q4,0.0,1,2,0,49000,Premium UMKM,QRIS,2026-12-25,2,59.5,0,Aktif,-,1,Tinggi
+USR0056,Trie Ezie,umkm,Fashion,Sumatera Utara,2025.0,2026-01-08,2026-01,Q1,1.0,1,3,2,98000,Premium UMKM,QRIS,2026-11-01,4,47.8,1,Churn,Berbayar berhenti,0,-
+USR0057,Idana Keira,umkm,Ritel,Kalimantan Selatan,2025.0,2026-06-24,2026-06,Q2,1.0,1,3,1,98000,Premium UMKM,Virtual Account,2026-12-25,7,64.8,0,Aktif,-,1,Tinggi
+USR0058,Trma Zhga,umkm,Ritel,DKI Jakarta,2026.0,2026-06-05,2026-06,Q2,0.0,0,1,0,49000,Premium UMKM,QRIS,2026-12-29,3,67.3,0,Aktif,-,1,Tinggi
+USR0059,Putri Biira,umkm,Kecantikan&Perawatan,Kalimantan Timur,2025.0,2026-02-20,2026-02,Q1,1.0,1,1,0,0,Trial 14 Hari,Transfer Bank,2026-03-06,1,77.0,1,Churn,Trial tidak lanjut,0,-
+USR0060,Ruvi Krisna,umkm,Fashion,DKI Jakarta,2025.0,2026-05-25,2026-05,Q2,1.0,1,1,0,0,Trial 14 Hari,Virtual Account,2026-06-08,6,64.8,1,Churn,Trial tidak lanjut,0,-
+USR0061,Zaly Juira,umkm,Ritel,Kalimantan Selatan,2026.0,2026-03-14,2026-03,Q1,0.0,1,4,0,147000,Premium UMKM,QRIS,2026-12-27,13,69.8,0,Aktif,-,1,Sedang
+USR0062,Janisa Auot,umkm,Fashion,Jawa Tengah,2025.0,2026-08-10,2026-08,Q3,1.0,1,2,0,49000,Premium UMKM,QRIS,2027-01-08,3,79.5,0,Aktif,-,0,-
+USR0063,Jaga Xady,umkm,Ritel,Jawa Barat,2026.0,2026-05-23,2026-05,Q2,0.0,1,3,0,98000,Premium UMKM,Transfer Bank,2027-01-02,8,66.6,0,Aktif,-,0,-
+USR0064,Lua Meena,umkm,Kecantikan&Perawatan,DKI Jakarta,2026.0,2026-12-06,2026-12,Q4,0.0,1,1,0,0,Trial 14 Hari,Transfer Bank,2026-12-20,1,55.0,0,Aktif,-,1,Tinggi
+USR0065,Alna Kiza,umkm,Ritel,Jawa Timur,2025.0,2026-07-31,2026-07,Q3,1.0,1,2,0,49000,Premium UMKM,QRIS,2027-01-01,6,73.5,0,Aktif,-,0,-
+USR0066,Arsy Marah,umkm,Otomotif,Jawa Tengah,2026.0,2026-11-08,2026-11,Q4,0.0,0,1,0,49000,Premium UMKM,Virtual Account,2026-12-30,1,64.0,0,Aktif,-,0,-
+USR0067,Kufi Rosid,umkm,Kuliner,DKI Jakarta,2026.0,2026-03-20,2026-03,Q1,0.0,1,1,1,0,Trial 14 Hari,Transfer Bank,2026-04-03,3,83.0,1,Churn,Trial tidak lanjut,0,-
+USR0068,Inva Idha,umkm,Fashion,Kalimantan Barat,2026.0,2026-09-18,2026-09,Q3,0.0,0,1,0,49000,Premium UMKM,QRIS,2027-01-09,1,30.0,0,Aktif,-,0,-
+USR0069,Giri Irnaka,umkm,Otomotif,Sulawesi Selatan,2025.0,2026-10-10,2026-10,Q4,1.0,1,2,0,49000,Premium UMKM,QRIS,2027-01-03,3,81.3,0,Aktif,-,0,-
+USR0070,Paat Ilul,umkm,Kuliner,Bali,2026.0,2026-07-15,2026-07,Q3,0.0,1,1,0,0,Trial 14 Hari,Transfer Bank,2026-07-29,1,61.0,1,Churn,Trial tidak lanjut,0,-
+USR0071,Alif Nahan,umkm,Kuliner,Bali,2026.0,2026-03-15,2026-03,Q1,0.0,1,2,0,49000,Premium UMKM,QRIS,2026-05-27,3,40.7,1,Churn,Berbayar berhenti,0,-
+USR0072,Zeik Leo,umkm,Ritel,Kalimantan Selatan,2025.0,2026-10-05,2026-10,Q4,1.0,1,3,0,98000,Premium UMKM,Virtual Account,2026-12-27,7,51.0,0,Aktif,-,1,Sedang
+USR0073,Xavi Sapa,umkm,Ritel,Jawa Barat,2026.0,2026-01-15,2026-01,Q1,0.0,1,4,1,147000,Premium UMKM,Virtual Account,2027-01-01,9,58.8,0,Aktif,-,0,-
+USR0074,Roan Gani,umkm,Agribisnis,DKI Jakarta,2026.0,2026-07-15,2026-07,Q3,0.0,1,2,0,49000,Premium UMKM,Virtual Account,2026-11-13,3,64.3,1,Churn,Berbayar berhenti,0,-
+USR0075,Giata Nada,mitra,Mitra (tanpa profil),Tidak diketahui,,2026-03-22,2026-03,Q1,,1,10,0,13500000,Premium Mitra,Virtual Account,2026-12-31,141,62.6,0,Aktif,-,0,-
+USR0076,Icha Cari,mitra,Mitra (tanpa profil),Tidak diketahui,,2026-07-16,2026-07,Q3,,1,6,0,7500000,Premium Mitra,Transfer Bank,2026-12-27,75,65.8,0,Aktif,-,1,Sedang
+USR0077,Karim Ludin,umkm,Ritel,Jawa Barat,2025.0,2026-07-22,2026-07,Q3,1.0,0,1,0,49000,Premium UMKM,Virtual Account,2026-12-28,2,60.0,0,Aktif,-,1,Tinggi
+USR0078,Elsa Moga,umkm,Ritel,Jawa Barat,2026.0,2026-11-27,2026-11,Q4,0.0,0,1,0,49000,Premium UMKM,Transfer Bank,2027-01-07,2,89.5,0,Aktif,-,0,-
+USR0079,Xada Azura,umkm,Ritel,Jawa Barat,2025.0,2026-03-26,2026-03,Q1,1.0,0,1,1,49000,Premium UMKM,Transfer Bank,2027-01-12,1,56.0,0,Aktif,-,0,-
+USR0080,Yoga Yuri,mitra,Mitra (tanpa profil),Tidak diketahui,,2026-07-07,2026-07,Q3,,0,1,0,1500000,Premium Mitra,QRIS,2027-01-12,5,70.6,0,Aktif,-,0,-
+USR0081,Ilxa Teula,umkm,Ritel,Jawa Timur,2025.0,2026-12-11,2026-12,Q4,1.0,1,1,0,0,Trial 14 Hari,Virtual Account,2026-12-25,1,53.0,0,Aktif,-,1,Tinggi
+USR0082,Keara Gaun,umkm,Agribisnis,Jawa Tengah,2025.0,2026-06-04,2026-06,Q2,1.0,1,1,0,0,Trial 14 Hari,Transfer Bank,2026-06-18,2,56.5,1,Churn,Trial tidak lanjut,0,-
+USR0083,Hefi Imam,umkm,Kuliner,Kalimantan Timur,2025.0,2026-10-04,2026-10,Q4,1.0,1,2,0,49000,Premium UMKM,QRIS,2026-12-20,7,63.0,0,Aktif,-,1,Sedang
+USR0084,Wiula Neis,umkm,Kecantikan&Perawatan,Jawa Barat,2026.0,2026-03-04,2026-03,Q1,0.0,1,4,1,147000,Premium UMKM,Virtual Account,2027-01-10,9,66.5,0,Aktif,-,0,-
+USR0085,Kasan Zefan,umkm,Agribisnis,Bali,2025.0,2026-04-17,2026-04,Q2,1.0,1,3,0,98000,Premium UMKM,Transfer Bank,2026-12-25,7,67.9,0,Aktif,-,1,Sedang
+USR0086,Syma Azra,umkm,Agribisnis,Lampung,2025.0,2026-02-26,2026-02,Q1,1.0,1,1,0,0,Trial 14 Hari,QRIS,2026-03-12,2,70.0,1,Churn,Trial tidak lanjut,0,-
+USR0087,Khin Widy,umkm,Fashion,Sulawesi Selatan,2025.0,2026-02-28,2026-02,Q1,1.0,1,1,0,0,Trial 14 Hari,Transfer Bank,2026-03-14,1,55.0,1,Churn,Trial tidak lanjut,0,-
+USR0088,Kaen Firma,umkm,Kuliner,Jawa Timur,2026.0,2026-09-24,2026-09,Q3,0.0,0,1,0,49000,Premium UMKM,Transfer Bank,2026-10-24,1,55.0,1,Churn,Berbayar berhenti,0,-
+USR0089,Noat Desa,umkm,Ritel,Riau,2026.0,2026-11-08,2026-11,Q4,0.0,1,2,0,49000,Premium UMKM,QRIS,2026-12-25,6,71.8,0,Aktif,-,1,Sedang
+USR0090,Cyera Lanisa,umkm,Agribisnis,Bali,2025.0,2026-12-02,2026-12,Q4,1.0,1,1,0,0,Trial 14 Hari,Virtual Account,2026-12-16,1,60.0,0,Aktif,-,1,Tinggi
+USR0091,Luila Gine,umkm,Kuliner,DKI Jakarta,2026.0,2026-08-07,2026-08,Q3,0.0,1,3,0,98000,Premium UMKM,Virtual Account,2026-11-14,7,57.7,1,Churn,Berbayar berhenti,0,-
+USR0092,Teuku Sugiono,umkm,Otomotif,Kalimantan Barat,2026.0,2026-07-10,2026-07,Q3,0.0,1,2,0,49000,Premium UMKM,Virtual Account,2026-12-17,6,55.0,0,Aktif,-,1,Sedang
+USR0093,Ravi Said,umkm,Agribisnis,Kalimantan Timur,2026.0,2026-03-21,2026-03,Q1,0.0,1,3,0,98000,Premium UMKM,Transfer Bank,2027-01-08,8,66.4,0,Aktif,-,0,-
+USR0094,Umik Javi,mitra,Mitra (tanpa profil),Tidak diketahui,,2026-05-17,2026-05,Q2,,0,1,0,1500000,Premium Mitra,QRIS,2027-01-08,20,57.1,0,Aktif,-,0,-
+USR0095,Ezha Daena,umkm,Agribisnis,Kalimantan Barat,2025.0,2026-10-17,2026-10,Q4,1.0,0,1,0,49000,Premium UMKM,QRIS,2026-12-30,5,69.8,0,Aktif,-,0,-
+USR0096,Xaly Hilda,umkm,Agribisnis,Kalimantan Selatan,2025.0,2026-10-18,2026-10,Q4,1.0,1,2,0,49000,Premium UMKM,QRIS,2026-12-18,4,57.8,0,Aktif,-,1,Tinggi
+USR0097,Azwo Rusli,umkm,Ritel,Sumatera Selatan,2026.0,2026-05-20,2026-05,Q2,0.0,1,3,0,98000,Premium UMKM,Virtual Account,2027-01-08,6,66.0,0,Aktif,-,0,-
+USR0098,Veia Orira,umkm,Ritel,Banten,2026.0,2026-01-29,2026-01,Q1,0.0,0,1,0,49000,Premium UMKM,Virtual Account,2027-01-01,3,84.3,0,Aktif,-,0,-
+USR0099,Besa Sian,umkm,Ritel,Jawa Barat,2026.0,2026-07-01,2026-07,Q3,0.0,0,1,0,49000,Premium UMKM,Transfer Bank,2027-01-09,3,45.7,0,Aktif,-,0,-
+USR0100,Diara Peuna,umkm,Ritel,Lampung,2026.0,2026-06-16,2026-06,Q2,0.0,1,3,0,98000,Premium UMKM,Transfer Bank,2027-01-02,11,75.5,0,Aktif,-,0,-
