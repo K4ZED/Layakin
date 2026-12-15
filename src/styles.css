@@ -185,7 +185,7 @@ label:has(> input:disabled) { cursor: not-allowed; }
 .hasil { display: flex; flex-direction: column; gap: 24px; }
 .analisis { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 .hasil-kepala { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 32px; }
-.hasil-kepala > div:first-child { flex: 1 1 420px; min-width: 0; }
+.hasil-kepala > div:first-child { flex: 1 1 560px; min-width: 0; }
 .label-kecil { font-size: 14px; font-weight: 600; color: var(--biru); letter-spacing: 0.04em; text-transform: uppercase; }
 .input-usaha { width: 100%; font: inherit; font-size: clamp(28px, 3.4vw, 40px); font-weight: 700; letter-spacing: -0.02em; color: var(--navy); background: transparent; border: none; border-bottom: 2px dashed #b9c8e4; padding: 4px 0; margin: 4px 0 10px; }
 .input-usaha:focus { outline: none; border-bottom-color: var(--biru); }
@@ -649,3 +649,9 @@ label:has(> input:disabled) { cursor: not-allowed; }
 @media (max-width: 560px) { .antrean li { grid-template-columns: 1fr auto; } .antrean li .redup { display: none; } }
 .lembar-kaki { gap: 16px; }
 .lembar-kaki span:last-child { white-space: nowrap; }
+
+/* Tombol hapus data: merah agar tidak tertukar dengan unggah ulang. #b91c1c di atas putih 6,47:1 */
+.tombol-hapus { background: #fff; color: #b91c1c; border: 2px solid #b91c1c; }
+.tombol-hapus:hover { background: #fef2f2; }
+.tombol-hapus:active { background: #fee2e2; }
+.hasil-kepala > .baris-tombol { flex: 0 0 auto; max-width: 100%; }

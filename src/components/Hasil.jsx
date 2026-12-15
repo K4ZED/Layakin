@@ -114,7 +114,7 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
   const [saring, setSaring] = useState('semua')
   const [pilih, setPilih] = useState(() => new Set())
   const [kategoriMassal, setKategoriMassal] = useState('')
-  const [konfirmasi, setKonfirmasi] = useState(false)
+  const [konfirmasi, setKonfirmasi] = useState(null) // null | 'unggah' | 'hapus'
   const [konfirmasiCetak, setKonfirmasiCetak] = useState(false)
   const [cetakSetelahTab, setCetakSetelahTab] = useState(false)
 
@@ -123,7 +123,7 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
   }, [p, diubah, dokumen, ideb, kol, caraSlik, hasilCek])
   useEffect(() => {
     if (!konfirmasi && !konfirmasiCetak) return
-    const tutup = (e) => { if (e.key === 'Escape') { setKonfirmasi(false); setKonfirmasiCetak(false) } }
+    const tutup = (e) => { if (e.key === 'Escape') { setKonfirmasi(null); setKonfirmasiCetak(false) } }
     window.addEventListener('keydown', tutup)
     return () => window.removeEventListener('keydown', tutup)
   }, [konfirmasi, konfirmasiCetak])
@@ -247,7 +247,8 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
           {coba
             ? <button className="tombol tombol-oranye" onClick={kePro}>Buka hasil lengkap, Rp25.000</button>
             : <button className="tombol tombol-biru" onClick={unduh}>Cetak / Simpan PDF</button>}
-          <button className="tombol tombol-garis" onClick={() => setKonfirmasi(true)}>{kuotaHabis ? 'Hapus data saya' : 'Unggah file lain'}</button>
+          {!kuotaHabis && <button className="tombol tombol-garis" onClick={() => setKonfirmasi('unggah')}>Unggah file lain</button>}
+          <button className="tombol tombol-hapus" onClick={() => setKonfirmasi('hapus')}>Hapus data saya</button>
         </div>
       </div>
 
@@ -631,11 +632,11 @@ export default function Hasil({ data, setData, coba, kuotaHabis, kePro }) {
       {konfirmasi && (
         <div className="modal-latar tanpa-cetak" role="dialog" aria-modal="true" aria-labelledby="judul-konfirmasi">
           <div className="modal">
-            <h2 id="judul-konfirmasi">{kuotaHabis ? 'Hapus data saya?' : 'Unggah file lain?'}</h2>
-            <p>Hasil analisis, data pelengkap, dan kategori yang sudah diubah akan dihapus. Draf yang tersimpan di browser ini juga ikut dihapus.{kuotaHabis && ' Jatah cek pertama gratis yang sudah terpakai tidak kembali.'}</p>
+            <h2 id="judul-konfirmasi">{konfirmasi === 'hapus' ? 'Hapus data saya?' : 'Unggah file lain?'}</h2>
+            <p>Hasil analisis, data pelengkap, dan kategori yang sudah diubah akan dihapus. Draf yang tersimpan di browser ini juga ikut dihapus.{konfirmasi === 'hapus' && kuotaHabis && ' Jatah cek pertama gratis yang sudah terpakai tidak kembali.'}</p>
             <div className="baris-tombol">
-              <button className="tombol tombol-garis" autoFocus onClick={() => setKonfirmasi(false)}>Batal</button>
-              <button className="tombol tombol-biru" onClick={() => { setKonfirmasi(false); setData(null) }}>{kuotaHabis ? 'Ya, hapus data' : 'Ya, unggah file baru'}</button>
+              <button className="tombol tombol-garis" autoFocus onClick={() => setKonfirmasi(null)}>Batal</button>
+              <button className="tombol tombol-biru" onClick={() => { setKonfirmasi(null); setData(null) }}>{konfirmasi === 'hapus' ? 'Ya, hapus data' : 'Ya, unggah file baru'}</button>
             </div>
           </div>
         </div>

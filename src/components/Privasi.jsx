@@ -76,7 +76,7 @@ export default function Privasi() {
           <h2 id="p-kelola">4. Mengelola dan menghapus datamu</h2>
           <ul>
             <li>Untuk menghapus semua data Layakin dari perangkat, bersihkan data situs ini di pengaturan browser.</li>
-            <li>Di halaman hasil, tombol “Unggah file lain” (atau “Hapus data saya” setelah jatah cek pertama gratis terpakai) menghapus draf mutasi, data pelengkap, dan hasil cek riwayat kredit dari browser.</li>
+            <li>Di halaman hasil, tombol “Hapus data saya” (atau “Unggah file lain”) menghapus draf mutasi, data pelengkap, dan hasil cek riwayat kredit dari browser.</li>
             <li>Jumlah cek yang sudah dipakai tetap tersimpan supaya jatah gratis terhitung dengan benar. Isinya hanya angka, tanpa data pribadi, dan ikut terhapus saat kamu membersihkan data situs di browser.</li>
             <li>Karena data hanya ada di perangkatmu, Layakin tidak bisa melihat, mengubah, atau memulihkannya.</li>
           </ul>
