@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Layakin · Dashboard Analisis Churn</title>
+  <meta name="description" content="Dashboard interaktif analisis customer churn Layakin untuk memantau retensi, tren bulanan, perbandingan segmen, faktor terkait, dan pelanggan berisiko.">
+  <link rel="icon" type="image/svg+xml" href="../../public/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#ringkasan">Lewati ke ringkasan utama</a>
+
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 40 40">
+              <circle cx="20" cy="20" r="20" fill="#f97316"></circle>
+              <path d="M11.5 20.5l6 6L29 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>Layakin <span>Churn Dashboard</span></h1>
+            <p class="subtitle">Analisis retensi dan churn langganan UMKM &amp; Mitra · Proyek 2 Business Intelligence</p>
+          </div>
+        </div>
+
+        <div class="topbar-meta">
+          <span class="meta-pill">Periode data: 4 Jan – 15 Des 2026</span>
+          <span class="meta-pill meta-pill-sim" id="dataSourceBadge">Data simulasi · 99 pelanggan</span>
+          <button type="button" class="btn-upload-toggle" id="btnToggleUpload" aria-expanded="false" aria-controls="uploadPanel">Muat CSV</button>
+        </div>
+      </div>
+
+      <div class="upload-panel" id="uploadPanel" hidden>
+        <div class="upload-panel-inner">
+          <div>
+            <strong>Muat ulang dari file CSV lokal</strong>
+            <p class="upload-desc">Dashboard sudah memakai data simulasi bawaan secara otomatis. Gunakan pemilih ini bila ingin membaca file CSV yang baru diperbarui.</p>
+          </div>
+          <div class="upload-controls">
+            <label class="file-label">
+              <span>Pilih <code>Dataset_Churn_Olahan.csv</code> &amp; opsional <code>transaksi_dan_langganan.csv</code></span>
+              <input type="file" id="csvFileInput" accept=".csv" multiple>
+            </label>
+            <button type="button" class="btn-secondary btn-sm" id="btnUseFallback">Pakai data bawaan</button>
+          </div>
+          <p class="upload-status" id="uploadStatus" role="status"></p>
+        </div>
+      </div>
+
+      <nav class="section-nav" aria-label="Alur bagian dashboard">
+        <a href="#ringkasan" class="nav-pill active">Ringkasan</a>
+        <a href="#tren" class="nav-pill">Tren Bulanan</a>
+        <a href="#segmen" class="nav-pill">Segmen</a>
+        <a href="#faktor" class="nav-pill">Faktor &amp; Model</a>
+        <a href="#berisiko" class="nav-pill">Pelanggan Berisiko</a>
+        <a href="#insight" class="nav-pill">Insight &amp; Rekomendasi</a>
+        <a href="#metodologi" class="nav-pill">Metodologi</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="filter-bar" role="region" aria-label="Filter data dashboard">
+    <div class="container">
+      <div class="filter-grid">
+        <label class="filter-field">
+          <span>Periode daftar</span>
+          <select id="filterQuarter" aria-label="Filter periode daftar"></select>
+        </label>
+        <label class="filter-field">
+          <span>Peran pelanggan</span>
+          <select id="filterRole" aria-label="Filter peran pelanggan"></select>
+        </label>
+        <label class="filter-field">
+          <span>Kategori bisnis</span>
+          <select id="filterCategory" aria-label="Filter kategori bisnis"></select>
+        </label>
+        <label class="filter-field">
+          <span>Paket terakhir</span>
+          <select id="filterPlan" aria-label="Filter paket terakhir"></select>
+        </label>
+        <label class="filter-field">
+          <span>Status aktual</span>
+          <select id="filterStatus" aria-label="Filter status aktual">
+            <option value="">Semua status</option>
+            <option value="Aktif">Aktif saja</option>
+            <option value="Churn">Churn saja</option>
+          </select>
+        </label>
+        <div class="filter-actions">
+          <button type="button" class="btn-reset" id="btnResetFilters" hidden>Reset filter</button>
+        </div>
+      </div>
+
+      <div class="filter-status-row">
+        <div class="active-chips" id="activeChips" aria-live="polite"></div>
+        <div class="filter-count" id="filterCount">Menampilkan 99 dari 99 pelanggan</div>
+      </div>
+    </div>
+  </div>
+
+  <main class="container main-content">
+    <!-- Ringkasan UTAMA -->
+    <section id="ringkasan" class="dash-section">
+      <div class="section-header">
+        <div>
+          Ringkasan Utama
+          <h2>Gambaran Kesehatan Pelanggan &amp; Churn</h2>
+          <p class="section-sub">Memisahkan tegas antara pelanggan yang <strong>sudah churn</strong> dengan pelanggan aktif yang <strong>berisiko berakhir dalam 14 hari</strong>.</p>
+        </div>
+        <div class="definition-box">
+          <div><strong>Churn aktual:</strong> langganan berbayar/trial terakhir sudah berakhir sebelum 15 Des 2026.</div>
+          <div><strong>Berisiko (prediksi dini):</strong> masih aktif per 15 Des 2026, namun berakhir ≤ 14 hari.</div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="grid-2 summary-visuals">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Komposisi Status Pelanggan</h3>
+              <p class="card-sub">Proporsi aktif aman, aktif berisiko, dan churn aktual</p>
+            </div>
+            <span class="tag-scope" id="scopeTagDonut">Semua data</span>
+          </div>
+          <div class="donut-layout" id="statusDonutWrap"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Ringkasan Jenis Churn &amp; Tingkat Risiko</h3>
+              <p class="card-sub">Sumber kebocoran yang sudah terjadi vs antrean risiko aktif</p>
+            </div>
+          </div>
+          <div id="breakdownWrap"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Tren Bulanan -->
+    <section id="tren" class="dash-section">
+      <div class="section-header">
+        <div>
+          Tren Bulanan
+          <h2>Pergerakan Churn, Pendapatan, dan Kohort Pendaftaran (2026)</h2>
+          <p class="section-sub">Membedakan kapan churn terjadi (berdasarkan tanggal berakhirnya langganan) dan kapan pelanggan mendaftar.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Tren Churn Aktual &amp; Pendapatan per Bulan</h3>
+              <p class="card-sub">Batang biru: pendapatan transaksi berhasil (Rp juta) · Garis oranye: jumlah churn per bulan berakhir</p>
+            </div>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><i class="swatch swatch-blue"></i> Pendapatan (Rp juta, sumbu kiri)</span>
+            <span class="legend-item"><i class="swatch swatch-orange-line"></i> Jumlah churn (pelanggan, sumbu kanan)</span>
+          </div>
+          <div class="svg-chart-wrap" id="trendComboChart"></div>
+          <p class="card-note"><strong>Catatan periode:</strong> Dihitung dari tanggal berakhirnya langganan untuk churn dan waktu transaksi untuk pendapatan. Desember tercatat parsial s.d. 15 Des 2026.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Kohort Pelanggan Baru vs Churn per Bulan Daftar</h3>
+              <p class="card-sub">Tinggi batang: pendaftar baru · Bagian oranye: yang kemudian churn · Bagian biru: masih aktif</p>
+            </div>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><i class="swatch swatch-blue"></i> Masih aktif</span>
+            <span class="legend-item"><i class="swatch swatch-orange"></i> Kemudian churn</span>
+          </div>
+          <div class="svg-chart-wrap" id="cohortChart"></div>
+          <p class="card-note"><strong>Catatan kohort:</strong> Dihitung dari tanggal daftar. Pelanggan Q4 (Okt–Des) masih baru sehingga banyak yang belum melewati masa langganan penuh.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. PERBANDINGAN SEGMEN -->
+    <section id="segmen" class="dash-section">
+      <div class="section-header section-header-wrap">
+        <div>
+          Perbandingan Segmen
+          <h2>Segmen Mana yang Paling Banyak Mengalami Churn?</h2>
+          <p class="section-sub">Setiap segmen menampilkan <strong>persentase churn dan jumlah pelanggan</strong> agar segmen bersampel kecil tidak disalahartikan.</p>
+        </div>
+        <label class="toggle-control">
+          <input type="checkbox" id="toggleSmallSegments" checked>
+          <span>Tampilkan segmen &lt; 5 pelanggan (beri label sampel kecil)</span>
+        </label>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Churn per Paket Terakhir</h3>
+              <p class="card-sub">Trial vs paket berbayar</p>
+            </div>
+          </div>
+          <div id="segPlan"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Churn per Peran</h3>
+              <p class="card-sub">UMKM vs Mitra lembaga</p>
+            </div>
+          </div>
+          <div id="segRole"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Churn per Metode Pembayaran</h3>
+              <p class="card-sub">Berdasarkan metode pembayaran terakhir</p>
+            </div>
+          </div>
+          <div id="segMethod"></div>
+        </article>
+      </div>
+
+      <div class="grid-2 mt-16">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Churn per Kategori Bisnis</h3>
+              <p class="card-sub">Diurutkan dari churn rate tertinggi · Segmen &lt; 5 pelanggan ditandai khusus</p>
+            </div>
+          </div>
+          <div id="segCategory"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Churn per Periode Daftar (Kuartal)</h3>
+              <p class="card-sub">Perbandingan retensi antar kohort kuartal 2026</p>
+            </div>
+          </div>
+          <div id="segQuarter"></div>
+          <p class="card-note">Kohort Q4 baru berjalan sebagian per 15 Des 2026; banyak langganannya belum jatuh tempo sehingga churn rate tampak lebih rendah.</p>
+        </article>
+      </div>
+
+      <div class="grid-2 mt-16">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Sebaran Pelanggan per Kategori Bisnis</h3>
+              <p class="card-sub">Volume basis pelanggan aktif + churn</p>
+            </div>
+          </div>
+          <div id="volCategory"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Pendapatan per Provinsi (6 Teratas)</h3>
+              <p class="card-sub">Total pendapatan transaksi berhasil dalam satuan Rp</p>
+            </div>
+          </div>
+          <div id="volProvince"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. FAKTOR TERKAIT & MODEL -->
+    <section id="faktor" class="dash-section">
+      <div class="section-header">
+        <div>
+          Faktor Terkait Churn
+          <h2>Perbedaan Perilaku &amp; Hubungan Statistik dengan Churn</h2>
+          <p class="section-sub">Membandingkan aktivitas pelanggan churn vs aktif serta arah faktor dari model regresi logistik.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Perbandingan Rata-rata: Churn vs Aktif</h3>
+              <p class="card-sub">Dihitung sesuai filter aktif untuk melihat perbedaan keterlibatan</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Indikator</th>
+                  <th class="num">Churn Aktual</th>
+                  <th class="num">Pelanggan Aktif</th>
+                  <th class="num">Selisih</th>
+                </tr>
+              </thead>
+              <tbody id="compareTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="threshold-box" id="uploadThresholdBox"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Arah Faktor Terkait Churn (Regresi Logistik)</h3>
+              <p class="card-sub">Koefisien terstandar · Menunjukkan keterkaitan, bukan hubungan sebab-akibat</p>
+            </div>
+            <span class="tag-scope tag-scope-fixed">Dihitung pada seluruh data (n=99)</span>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><i class="swatch swatch-blue"></i> Menurunkan risiko churn (koefisien negatif)</span>
+            <span class="legend-item"><i class="swatch swatch-orange"></i> Meningkatkan risiko churn (koefisien positif)</span>
+          </div>
+          <div id="modelFactors"></div>
+          <div class="model-metrics" id="modelMetrics"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Pelanggan Berisiko -->
+    <section id="berisiko" class="dash-section">
+      <div class="section-header">
+        <div>
+          Pelanggan Berisiko (Belum Churn)
+          <h2>Daftar Pelanggan Aktif yang Langganannya Berakhir ≤ 14 Hari</h2>
+          <p class="section-sub">Prioritas tindak lanjut proaktif sebelum masa langganan selesai pada 15–29 Desember 2026.</p>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="risk-toolbar">
+          <div class="risk-tabs" role="group" aria-label="Filter tingkat risiko">
+            <button type="button" class="risk-tab active" data-risk="all" id="riskTabAll">Semua</button>
+            <button type="button" class="risk-tab" data-risk="Tinggi" id="riskTabHigh">Risiko Tinggi</button>
+            <button type="button" class="risk-tab" data-risk="Sedang" id="riskTabMed">Risiko Sedang</button>
+          </div>
+          <div class="risk-search-wrap">
+            <input type="search" id="riskSearch" class="risk-search" placeholder="Cari nama, kategori, atau paket..." aria-label="Cari pelanggan berisiko">
+            <span class="risk-counter" id="riskCounter">Menampilkan 0 pelanggan</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table risk-table">
+            <thead>
+              <tr>
+                <th>Pelanggan</th>
+                <th>Segmen &amp; Paket</th>
+                <th class="num">Upload</th>
+                <th class="num">Skor</th>
+                <th>Alasan Risiko</th>
+                <th class="num">Berakhir</th>
+                <th>Tingkat</th>
+              </tr>
+            </thead>
+            <tbody id="riskTableBody"></tbody>
+          </table>
+        </div>
+        <p class="card-note"><strong>Aturan tingkat risiko:</strong> <strong>Tinggi</strong> = masih paket Trial, pernah gagal bayar, atau jumlah upload mutasi &lt; 5 kali. <strong>Sedang</strong> = aktif mendekati akhir masa langganan (≤ 14 hari) tanpa tiga sinyal di atas.</p>
+      </article>
+    </section>
+
+    <!-- 6. INSIGHT & REKOMENDASI -->
+    <section id="insight" class="dash-section">
+      <div class="section-header section-header-wrap">
+        <div>
+          Insight &amp; Rekomendasi
+          <h2>Ringkasan Temuan &amp; Langkah Tindak Lanjut</h2>
+          <p class="section-sub">Setiap angka dan rekomendasi diperbarui otomatis mengikuti filter yang aktif agar tetap konsisten.</p>
+        </div>
+        <span class="tag-scope" id="insightScopeBadge">Cakupan: Seluruh data (99 pelanggan)</span>
+      </div>
+
+      <div class="alert-sample" id="smallSampleAlert" hidden></div>
+
+      <div class="grid-2">
+        <article class="card card-navy">
+          <h3>Temuan Utama</h3>
+          <ul class="insight-list" id="insightList"></ul>
+        </article>
+
+        <article class="card">
+          <h3>Rekomendasi Tindakan (Tertaut Temuan)</h3>
+          <ul class="rec-list" id="recList"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Metodologi -->
+    <section id="metodologi" class="dash-section">
+      <div class="section-header">
+        <div>
+          Metodologi &amp; Keterbatasan
+          <h2>Sumber Data, Definisi, dan Catatan Membaca Angka</h2>
+        </div>
+      </div>
+
+      <div class="grid-4 methodology-grid">
+        <article class="card method-card">
+          <h3>Periode &amp; Tanggal Acuan</h3>
+          <p>Data mencakup transaksi dan aktivitas pengguna dari <strong>4 Januari hingga 15 Desember 2026</strong>, dengan tanggal potong (cutoff) acuan per <strong>15 Desember 2026</strong>.</p>
+        </article>
+        <article class="card method-card">
+          <h3>Kriteria Pelanggan</h3>
+          <p>Mencakup <strong>99 pelanggan</strong> (84 UMKM dan 15 Mitra) yang memiliki minimal 1 transaksi berstatus <em>Berhasil</em>. Satu pengguna tanpa pembayaran berhasil dikeluarkan dari analisis.</p>
+        </article>
+        <article class="card method-card">
+          <h3>Definisi Churn vs Berisiko</h3>
+          <p><strong>Churn aktual</strong> berarti langganan terakhir berakhir sebelum 15 Des 2026. <strong>Berisiko</strong> berarti masih aktif saat ini tetapi akan berakhir dalam ≤ 14 hari ke depan.</p>
+        </article>
+        <article class="card method-card">
+          <h3>Sumber &amp; Keterbatasan</h3>
+          <p>Bersumber dari <code>Dataset_Churn_Olahan.csv</code> &amp; <code>transaksi_dan_langganan.csv</code> (data simulasi). Ukuran sampel kecil (n=99), kohort Q4 belum matang, dan analisis menunjukkan keterkaitan bukan sebab-akibat.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Layakin Churn Dashboard</span>
+      <span>Proyek 2 Business Intelligence (Data Simulasi)</code></span>
+    </div>
+  </footer>
+
+  <div class="tooltip" id="chartTooltip" role="tooltip" hidden></div>
+
+  <script src="app.js?v=2"></script>
+</body>
+</html>
+
+
